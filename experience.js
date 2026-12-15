@@ -186,15 +186,43 @@ const workplace=[
 ]
 const rail=$('#roleRail'),studio=$('#studio'),office=$('#cutaway'),insideView=$('#inside'),portraitView=$('#portrait'),caseView=$('#caseView')
 rail.innerHTML=['Overview',...workplace.map(r=>r[0])].map((name,i)=>'<button aria-controls="studio" aria-pressed="'+(i===0)+'">'+name+'</button>').join('')
-workplace.forEach(([name,,,,,,,x,y],i)=>{
- const spot=document.createElement('button')
- spot.className='workspace'
- spot.style.cssText='left:'+x+'%;top:'+y+'%;width:'+(i<2?49:32)+'%'
- spot.innerHTML='<span>'+name+' &nbsp; ↗</span>'
- spot.onclick=()=>showWork(i,true)
- office.append(spot)
-})
+// Percentages refer to the unscaled 2:1 architectural model.
+const spaces331=[
+ [23,27,18,38,'Performance and access','6% 21%,32% 3%,37% 8%,37% 32%,21% 54%,6% 39%'],
+ [76,30,84,43,'Cases and workloads','60% 7%,65% 1%,94% 25%,94% 42%,82% 56%,60% 34%'],
+ [23,63,17,68,'Invoices and payments','7% 40%,21% 55%,32% 44%,33% 71%,24% 78%,7% 54%'],
+ [45,75,47,88,'Milestones and documents','33% 62%,41% 58%,58% 70%,57% 84%,43% 94%,33% 84%'],
+ [76,64,82,72,'Personal portal','62% 37%,82% 56%,93% 43%,93% 57%,81% 76%,66% 79%,60% 70%,63% 61%']
+]
 let workTimer,workIndex=-1
+function spotlight(i){
+ office.classList.toggle('inspecting',i>=0)
+ const [x,y]=spaces331[i]||[50,50]
+ office.style.setProperty('--shiftX',(50-x)*.038+'%')
+ office.style.setProperty('--shiftY',(50-y)*.038+'%')
+ office.querySelectorAll('.workspace').forEach((el,n)=>el.classList.toggle('illuminated',i===n))
+}
+spaces331.forEach(([, ,px,py,note,polygon],i)=>{
+ const [name,place]=workplace[i]
+ const spot=document.createElement('button'),tag=document.createElement('span')
+ spot.type='button'
+ spot.className='workspace'
+ spot.style.clipPath='polygon('+polygon+')'
+ spot.setAttribute('aria-label',name+' · '+place+' · '+note)
+ tag.className='roomPin'
+ tag.setAttribute('aria-hidden','true')
+ tag.style.cssText='left:'+px+'%;top:'+py+'%'
+ tag.innerHTML='<i></i><span>'+name+'<sup> ↗</sup><b>'+note+'</b></span>'
+ const zone=document.createElement('div')
+ zone.className='workZone'
+ zone.onpointerenter=e=>{if(e.pointerType!=='touch'&&workIndex===-1)spotlight(i)}
+ spot.onfocus=()=>{if(workIndex===-1)spotlight(i)}
+ spot.onblur=zone.onpointerleave=()=>{if(workIndex===-1)spotlight(-1)}
+ spot.onclick=()=>showWork(i,true)
+ tag.onclick=spot.onclick
+ zone.append(spot,tag)
+ office.append(zone)
+})
 function showWork(i,transfer=false){
  if(workIndex===i)return
  const fromMap=workIndex===-1
@@ -203,29 +231,35 @@ function showWork(i,transfer=false){
  Array.from(rail.children).forEach((button,n)=>button.setAttribute('aria-pressed',n===i+1))
  if(transfer)rail.children[i+1].focus({preventScroll:true})
  office.inert=i!==-1
+ studio.getAnimations({subtree:true}).filter(a=>a instanceof Animation && a.id==='roomBlend').forEach(a=>a.cancel())
  if(i===-1){
   studio.classList.remove('focused','approach')
-  insideView.hidden=true
+  insideView.inert=true
+  const close=()=>{insideView.hidden=true;spotlight(-1)}
+  if(still||insideView.hidden||!insideView.animate){close();return}
+  insideView.animate([{opacity:1},{opacity:0}],{duration:330,id:'roomBlend',fill:'forwards'})
+  workTimer=setTimeout(close,330)
   return
  }
- const [name,place,headline,metric,job,allowed,boundary,x,y]=workplace[i]
- office.style.transformOrigin=x+'% '+y+'%'
- office.style.setProperty('--roomX',x+'%')
- office.style.setProperty('--roomY',y+'%')
+ const [name,place,headline,metric,job,allowed,boundary]=workplace[i]
+ const [x,y]=spaces331[i]
+ office.style.setProperty('--targetX',(50-x)*1.85+'%')
+ office.style.setProperty('--targetY',(50-y)*1.85+'%')
+ spotlight(i)
  studio.classList.add('approach')
  const enter=()=>{
-  insideView.hidden=false
+  insideView.inert=false;insideView.hidden=false
   studio.classList.add('focused')
   portraitView.style.setProperty('--frame',(i%2)*100+'% '+Math.floor(i/2)*50+'%')
   const trace=["₹18,000 revenue &nbsp; − &nbsp; ₹3,000 costs","6 of 6 stages complete","Q-52 &nbsp; → &nbsp; BF-108 &nbsp; → &nbsp; R-108","ID verified &nbsp; → &nbsp; Registration complete","Receipt R-108 &nbsp; · &nbsp; ₹0 due"][i]
   $("#caseTrace").innerHTML="<small>Illustration &nbsp; / &nbsp; Apex Ventures · #308</small><div>"+trace+"</div>"
   caseView.innerHTML='<small>0'+(i+1)+' / '+place+'</small><h3>'+headline+'</h3><strong>'+metric+'</strong><p>'+job+'</p><div class=rights><b>In this role</b>'+allowed+'</div><div class=rights><b>Access boundary</b>'+boundary+'</div>'
   if(!still&&insideView.animate){
-   insideView.animate([{opacity:.18},{opacity:1}],{duration:370})
+   insideView.animate([{opacity:0},{opacity:1}],{duration:440,id:'roomBlend'})
    portraitView.animate([{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:710,easing:'ease-out'})
   }
  }
- if(fromMap&&!still)workTimer=setTimeout(enter,340)
+ if(fromMap&&!still)workTimer=setTimeout(enter,480)
  else enter()
 }
 Array.from(rail.children).forEach((btn,i)=>{

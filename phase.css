@@ -288,19 +288,6 @@ a.blue{border-radius:10px}#narrative .sample{background:#081a30ee}#narrative p{t
 #security button:focus-visible{outline:3px solid #fff;outline-offset:-4px}
 #studio{position:relative;overflow:hidden;aspect-ratio:2/1;background:#07182a;border-radius:0 0 16px 16px}
 #cutaway,#inside,#portrait,#cutaway img{position:absolute;inset:0;width:100%;height:100%}
-#cutaway{transition:transform .56s,opacity .45s}
-#cutaway img{object-fit:fill}
-#cutaway:after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 34% 47% at var(--roomX) var(--roomY),#94ffff25,transparent 45%,#010815ed);transition:opacity .3s}
-.approach #cutaway:after{opacity:1}
-.approach #cutaway{transform:scale(1.72)}
-.focused #cutaway{opacity:0;visibility:hidden}
-.workspace{position:absolute;transform:translate(-50%,-50%);height:49%;display:grid;place-items:end center;padding:0 0 4%;background:linear-gradient(transparent 63%,#010c19b5)}
-.workspace span{padding:9px 16px;background:#031426e8;border:1px solid #62e6ff9c;box-shadow:0 0 18px #0793cc55;border-radius:30px;font-size:clamp(13px,1.16vw,19px)}
-.workspace:hover,.workspace:focus-visible{background:#47dfff12;box-shadow:inset 0 0 60px #28cdff70}
-.workspace:hover span{background:#06385b;color:white}
-.conduit{position:absolute;top:50%;width:18%;height:3px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 20px cyan}
-.seen:not(:has(.focused)) .conduit{animation:transit 6s linear infinite}
-@keyframes transit{from{transform:translateX(-110%)}to{transform:translateX(600%)}}
 #inside:not([hidden]){display:flex;align-items:center;justify-content:flex-end;overflow:hidden}
 #portrait{width:60%;overflow:hidden;transform-origin:35% center}
 #portrait:before{content:'';position:absolute;top:-.6%;left:-9%;height:101.2%;aspect-ratio:2.65;background:url(portraits.webp) var(--frame)/200% 300%}
@@ -328,8 +315,6 @@ a.blue{border-radius:10px}#narrative .sample{background:#081a30ee}#narrative p{t
  #roleRail button{font-size:12px;min-height:44px;padding:6px 1px}
  #studio{aspect-ratio:auto;height:clamp(240px,60vw,370px)}
  #studio.approach{height:auto;min-height:clamp(240px,60vw,370px)}
- #studio #cutaway{height:clamp(240px,60vw,370px)}
- #studio .workspace span{font-size:11px;padding:6px;white-space:nowrap}
  #inside:not([hidden]){position:relative;display:block}
  #portrait{position:relative;width:100%;height:auto;aspect-ratio:2.23}
  #portrait:before{left:-4%}
@@ -345,9 +330,6 @@ a.blue{border-radius:10px}#narrative .sample{background:#081a30ee}#narrative p{t
 #caseTrace small{letter-spacing:1px}
 #caseTrace:after{content:'';display:block;background:linear-gradient(90deg,#5bfbff,transparent);height:2px;margin-top:8px;transform-origin:left;animation:writeTrack .75s ease-out}
 @keyframes writeTrack{from{transform:scaleX(0)}}
-#cutaway:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(113deg,transparent 33%,#cdffff14 46%,transparent 48%);background-size:240% 100%}
-.seen #studio:not(.approach) #cutaway:before{animation:glint 12s ease-in-out infinite alternate}
-@keyframes glint{to{background-position:100% 50%}}
 @media(min-width:761px){
  #portrait:before{left:-24%}
  #caseView{font-size:clamp(14px,1.12vw,17px)}
@@ -365,6 +347,51 @@ a.blue{border-radius:10px}#narrative .sample{background:#081a30ee}#narrative p{t
  #caseTrace{position:relative;width:100%;background:none;padding:0 16px 6px;font-size:13px}
  #caseTrace small{font-size:9px}
  #caseView{padding-top:0}
- #studio .workspace span{font-size:clamp(9px,2.6vw,13px)}
  #roleRail button{font-size:clamp(10px,3vw,14px)}
+}
+/* Architectural overview. The source, masks and markers share one coordinate system. */
+#roleRail{background:transparent;border:0;border-radius:0;border-bottom:1px solid #1e3b51}
+#roleRail button{color:#b1c4d8;font-weight:500}
+#roleRail button[aria-pressed=true]{background:none;color:#76edff;box-shadow:inset 0 -2px #43dbff}
+#studio{background:#041125;isolation:isolate}
+#cutaway{height:auto;aspect-ratio:2;inset:50% auto auto 50%;width:96%;transform:translate(-50%,-50%);transition:transform .86s cubic-bezier(.2,.66,.24,1);mask-image:linear-gradient(90deg,transparent,black 3%,black 97%,transparent)}
+#cutaway img{transition:filter .32s}
+#cutaway.inspecting{transform:translate(calc(-50% + var(--shiftX)),calc(-50% + var(--shiftY))) scale(1.025)}
+#cutaway.inspecting img{filter:brightness(.42) saturate(.74)}
+#security .workspace{position:absolute;inset:0;width:100%;height:100%;transform:none;padding:0;opacity:0;border-radius:0;background:url(workplace.webp) center/100% 100%;transition:opacity .32s;filter:brightness(1.08) saturate(1.09);outline:none}
+#security .workspace.illuminated{opacity:1}
+.roomPin{pointer-events:none;position:absolute;transform:translate(-50%,-50%);display:flex;gap:6px;align-items:center;transition:opacity .2s;color:white;white-space:nowrap;font-size:clamp(12px,1.01vw,16px);font-weight:600;text-align:left}
+.roomPin i{width:12px;height:12px;border-radius:50%;border:2px solid white;background:#20edff;box-shadow:0 0 0 5px #00384aa8,0 0 16px 4px #00eaff}
+.roomPin span{background:#031629df;border-left:1px solid #78e6ff;padding:5px 8px;border-radius:2px;text-shadow:0 1px 3px #000}
+.roomPin sup{color:#80f8ff;font-size:11px;vertical-align:middle}
+.roomPin b{display:none;font-weight:400;font-size:.9em;margin-top:4px;color:#c5eaff}
+.inspecting .roomPin{opacity:.28}
+.illuminated+.roomPin{opacity:1;z-index:3}
+.illuminated+.roomPin b{display:block}
+.illuminated+.roomPin span{background:#031629;box-shadow:0 0 24px #00dfff55}
+.workspace:focus-visible+.roomPin span{outline:3px solid white;outline-offset:3px}
+#studio.approach #cutaway{transform:translate(calc(-50% + var(--targetX)),calc(-50% + var(--targetY))) scale(2.45)}
+#studio.approach .roomPin{opacity:0}
+#studio.focused #cutaway{transition:transform .85s,visibility 0s .48s;visibility:hidden}
+#inside{background:#07182a}
+.seen #studio:not(.approach) .roomPin i{animation:pinlight 3s ease-in-out infinite alternate}
+@keyframes pinlight{to{box-shadow:0 0 0 4px #00384aa8,0 0 8px 1px #00eaff}}
+@media(max-width:760px){
+ #cutaway{width:100%}
+ .roomPin{font-size:clamp(10px,2.5vw,13px);gap:3px}
+ .roomPin span{padding:3px 4px}
+ .roomPin i{width:8px;height:8px;border-width:1px}
+ .roomPin sup{display:none}
+ .roomPin b{font-size:10px;white-space:normal;max-width:75px}
+ #studio.approach #cutaway{top:clamp(120px,30vw,185px)}
+}
+@media(prefers-reduced-motion:reduce){#studio #cutaway.inspecting{transform:translate(-50%,-50%)}}
+.quiet #studio #cutaway.inspecting{transform:translate(-50%,-50%)}
+#cutaway .workZone{display:contents}
+#cutaway .roomPin{pointer-events:auto;cursor:pointer}
+#studio.approach .roomPin{pointer-events:none}
+@media(max-width:760px){
+ #studio #cutaway{top:clamp(120px,30vw,185px)}
+ #cutaway .roomPin b{width:72px}
+ #cutaway .roomPin{font-size:clamp(10px,2.8vw,13px)}
 }
