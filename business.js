@@ -28,12 +28,6 @@ const tourSteps=[
  ['Finance','From quote to receipt.','A fee of ₹18,000 plus ₹3,240 GST becomes an invoice. Finance checks the reference and records payment.','Q-52 → BF-108 → Paid · ₹21,240'],
  ['Client experience','An answer without a call.','The client checks progress on desktop and finds the payment confirmation on mobile.','Receipt R-108 · ₹0 outstanding'],
  ['Business intelligence','The whole case comes into focus.','With GST excluded, ₹18,000 in revenue less ₹3,000 in costs leaves ₹15,000 in profit.','1 completed case · ₹15,000 profit']]
-const perspectives=[
- ['Administrator','Executive view','₹18,000 revenue','Review income before GST and the updated outstanding balance.'],
- ['Manager','Operations view','Case #308 complete','Review the completed application and team workload.'],
- ['Accountant','Finance view','₹0 outstanding','Invoice BF-108 is paid. The receipt is linked to the payment.'],
- ['Consultant','Assigned work','Registration complete','Check the service history and the customer’s latest milestone.'],
- ['Client','My portal','Receipt R-108','See the payment confirmation and open the receipt for your own case.']]
 const industries=[
  ['Corporate service providers',7,'Coordinate recurring work','Keep client records, filing history and receivables in view across the team.'],
  ['Business setup consultancies',0,'Follow up on every inquiry','Assign the consultation, record the next call and turn an accepted proposal into a service case.'],

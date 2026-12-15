@@ -148,10 +148,10 @@ function preview(i,n){
  return '<div class="sample sample'+i+'"><small>Illustration   /   '+short[i]+'</small><h3>'+(i===4?'Revenue · Apr–Sep (₹)':i===6?'Open assignments':'Apex Ventures Pvt. Ltd.')+'</h3>'+body+'<div class=sequence>'+steps.map((s,j)=>'<span class="'+(j===k?'now':j<k?'past':'')+'">'+s+'</span>').join('')+'</div><div class=status>'+d[6].split('|')[k]+'</div></div>'
 }
 function previewCycle(){
- if(document.hidden||room>=0&&sequencePaused||room<0&&still)return
+ if(document.hidden||room<0||sequencePaused)return
  tick++
  if(room>=0){$('#display').innerHTML=preview(room,tick);return}
- if(!full.open){if(tick%2===0&&!people.matches(':focus-within,:hover'))perspective((tick/2)%5,false)}
+
 }
 setInterval(previewCycle,3100)
 function zoomTo(el,i,z){
@@ -176,15 +176,68 @@ let sequencePaused=false
 function pauseSequence(b){sequencePaused=!sequencePaused;b.textContent=sequencePaused?'Play sequence':'Pause sequence';if(!sequencePaused)nextView()}
 function nextView(){$('#display').innerHTML=preview(room,++tick)}
 full.onclose=()=>{playing=false;room=-1;clearTimeout(clock);camera.style.transform='none';focusRoad(-1);all('.hot.on,#dock .active').forEach(x=>x.classList.remove('on','active'));full.innerHTML=''}
-let chosen=false
-function perspective(k,manual=true){
- if(!manual&&chosen)return
- chosen=manual
- if(!people.children.length)people.innerHTML=perspectives.map((p,j)=>button(p[0]+'<b>'+p[2]+'</b>','perspective('+j+')')).join('')
- Array.from(people.children).forEach((el,j)=>el.setAttribute('aria-pressed',j===k))
- let p=perspectives[k];person.innerHTML='<small>'+p[1]+'</small><h3>'+p[2]+'</h3>'+p[3]
+// Illustrative views of the same completed registration. No ERP session.
+const workplace=[
+ ['Administrator','Executive suite','₹15,000 profit','₹18,000 revenue before GST less ₹3,000 in costs.','Review customer activity, completed applications, staff workloads and financial reports.','Manage staff roles and grant or revoke client portal access.','Portal records follow the linked customer account.',25,25],
+ ['Manager','Operations room','Application complete','Ravi Das finished all six registration stages.','Coordinate workloads, check documents and plan customer follow-ups across active cases.','Update applications and coordinate assignments.','Employee account changes require an administrator.',75,25],
+ ['Accountant','Finance desk','₹0 outstanding','BF-108 paid · ₹18,000 fee + ₹3,240 GST.','Follow quote Q-52 through invoicing, record the ₹21,240 payment and reconcile expenses in financial reports.','Create invoices and record payments.','Customer details are read-only in CRM.',16.5,75],
+ ['Consultant','Service desk','Registration complete','Ravi Das · Final milestone reached.','Review the assigned application, its service history and the replacement ID marked verified. Coordinate the final follow-up.','Update application milestones and follow-ups.','Creating service categories requires an administrator.',49,75],
+ ['Client','Customer lounge','My company is registered','Receipt R-108 · ₹21,240 paid.','See updates from consultant Ravi Das, check document requests and view my quote and invoice. Submit a payment reference and find my receipt in the portal.','View my company’s applications and notifications.','Other customers’ cases and internal staff records stay out of my portal.',83,75]
+]
+const rail=$('#roleRail'),studio=$('#studio'),office=$('#cutaway'),insideView=$('#inside'),portraitView=$('#portrait'),caseView=$('#caseView')
+rail.innerHTML=['Overview',...workplace.map(r=>r[0])].map((name,i)=>'<button aria-controls="studio" aria-pressed="'+(i===0)+'">'+name+'</button>').join('')
+workplace.forEach(([name,,,,,,,x,y],i)=>{
+ const spot=document.createElement('button')
+ spot.className='workspace'
+ spot.style.cssText='left:'+x+'%;top:'+y+'%;width:'+(i<2?49:32)+'%'
+ spot.innerHTML='<span>'+name+' &nbsp; ↗</span>'
+ spot.onclick=()=>showWork(i,true)
+ office.append(spot)
+})
+let workTimer,workIndex=-1
+function showWork(i,transfer=false){
+ if(workIndex===i)return
+ const fromMap=workIndex===-1
+ workIndex=i
+ clearTimeout(workTimer)
+ Array.from(rail.children).forEach((button,n)=>button.setAttribute('aria-pressed',n===i+1))
+ if(transfer)rail.children[i+1].focus({preventScroll:true})
+ office.inert=i!==-1
+ if(i===-1){
+  studio.classList.remove('focused','approach')
+  insideView.hidden=true
+  return
+ }
+ const [name,place,headline,metric,job,allowed,boundary,x,y]=workplace[i]
+ office.style.transformOrigin=x+'% '+y+'%'
+ office.style.setProperty('--roomX',x+'%')
+ office.style.setProperty('--roomY',y+'%')
+ studio.classList.add('approach')
+ const enter=()=>{
+  insideView.hidden=false
+  studio.classList.add('focused')
+  portraitView.style.setProperty('--frame',(i%2)*100+'% '+Math.floor(i/2)*50+'%')
+  const trace=["₹18,000 revenue &nbsp; − &nbsp; ₹3,000 costs","6 of 6 stages complete","Q-52 &nbsp; → &nbsp; BF-108 &nbsp; → &nbsp; R-108","ID verified &nbsp; → &nbsp; Registration complete","Receipt R-108 &nbsp; · &nbsp; ₹0 due"][i]
+  $("#caseTrace").innerHTML="<small>Illustration &nbsp; / &nbsp; Apex Ventures · #308</small><div>"+trace+"</div>"
+  caseView.innerHTML='<small>0'+(i+1)+' / '+place+'</small><h3>'+headline+'</h3><strong>'+metric+'</strong><p>'+job+'</p><div class=rights><b>In this role</b>'+allowed+'</div><div class=rights><b>Access boundary</b>'+boundary+'</div>'
+  if(!still&&insideView.animate){
+   insideView.animate([{opacity:.18},{opacity:1}],{duration:370})
+   portraitView.animate([{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:710,easing:'ease-out'})
+  }
+ }
+ if(fromMap&&!still)workTimer=setTimeout(enter,340)
+ else enter()
 }
-perspective(0,false)
+Array.from(rail.children).forEach((btn,i)=>{
+ btn.onclick=()=>showWork(i-1)
+ btn.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End','Escape'].includes(e.key))return
+  e.preventDefault()
+  const n=e.key==='End'?5:e.key==='ArrowLeft'?(i+5)%6:e.key==='ArrowRight'?(i+1)%6:0
+  rail.children[n].focus()
+  showWork(n-1)
+ }
+})
 function galleryView(k){
  let [title,path,info]=galleryItems[k]
  if(!picker.children.length)picker.innerHTML=galleryItems.map((a,j)=>button(a[0],'galleryView('+j+')')).join('')
