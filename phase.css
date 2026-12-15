@@ -1,0 +1,44 @@
+
+:focus-visible{outline:3px solid #ffce74;outline-offset:3px}
+nav{gap:0}nav button{padding:10px;font-size:13px}
+@media(max-width:1170px){nav{display:none}nav.open{display:grid;position:absolute;right:3%;top:66px;background:#091e37;padding:16px}#menu{display:block}}
+#land canvas{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+path.lit{stroke-width:10;stroke:cyan;stroke-dasharray:14 20;animation-duration:1.5s}
+.hot.on{box-shadow:inset 0 0 60px #5fffff99,0 0 32px cyan}
+.hot:after{content:'';position:absolute;top:5%;right:18%;height:7px;width:7px;border-radius:50%;background:#baffff;box-shadow:0 0 0 5px #02ffff44,0 0 16px cyan;animation:beat 3s infinite alternate}
+@keyframes beat{to{opacity:.4;transform:scale(.7)}}
+#inside{position:fixed;z-index:9;inset:0;background:#041125;overflow:auto;overscroll-behavior:contain;--accent:#69ecff}
+#inside:not([hidden]),article .card,.scene,.sheet,.rise{animation:enter .55s both}
+@keyframes enter{from{opacity:0;transform:translateY(13px)}}
+.scene{position:relative;overflow:hidden;isolation:isolate;background:#07172c;min-height:clamp(220px,24vw,430px);display:flex;align-items:end;padding:32px 5%}
+.scene:before{content:'';position:absolute;inset:0;z-index:-2;background:url(spaces.webp) var(--xy) / 200% 400%;transform:scale(1.018)}
+.scene:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#041125,transparent 60%),linear-gradient(90deg,#031026bd,transparent 70%)}
+.scene h2{font-size:clamp(34px,4vw,70px);margin:6px 0}.scene p{margin:6px 0;color:white}
+.topbar{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 4%;background:#07182dfa;border-bottom:1px solid #24506c}
+.topbar select{width:auto;margin:0;max-width:45%;padding:10px}
+.sheet{margin:auto;width:min(92%,1450px);padding:15px 0 75px;overflow-wrap:anywhere}
+.sheet small,.sheet b{color:var(--accent)}.sheet h3{margin:22px 0 10px;font-size:20px}
+.split{display:grid;grid-template-columns:1.7fr 1fr;gap:4%}.split>div{min-width:0}.split>div+div{padding-left:6%;border-left:1px solid #24425d}
+.stats,.kan{display:flex;gap:12px;margin:18px 0;flex-wrap:wrap}.stats div,.kan div{flex:1;padding:13px 10px;border-top:2px solid #29729d;color:#bacde0;font-size:13px;min-width:100px}.stats strong,.kan strong{display:block;color:white;font-size:clamp(18px,2vw,32px);margin-top:9px}.kan div{background:#0c2139;line-height:1.6}.kan .current{border-color:cyan;background:#104565}
+.sheet .line{margin:4px}.sheet li,details,.entry{padding:13px 0;border-bottom:1px solid #24425d;line-height:1.5}.sheet li{list-style:none;color:#cce1f5;font-size:14px}.sheet form{margin:15px 0}.sheet input,.sheet select{max-width:420px}.sheet p{margin:10px 0 16px}
+#notice{pointer-events:none;position:fixed;bottom:24px;z-index:20;left:50%;transform:translateX(-50%);background:#105273;color:white;border:1px solid cyan;border-radius:16px;padding:16px;box-shadow:0 12px 44px #0008}#notice:empty{display:none}
+.mini{width:100%;height:200px;position:relative;background:linear-gradient(#04112555,#04112555),url(world.webp) center/100% 100%;border-radius:15px;overflow:hidden}
+.mini button{position:absolute;transform:translate(-50%,-50%);border:1px solid cyan;background:#061833;padding:6px;font-size:12px}
+.chart{display:flex;align-items:end;gap:6px;height:158px;padding:12px 0;margin-bottom:32px}.chart button{position:relative;flex:1;background:linear-gradient(#53f8ff,#1162d8);border-radius:5px;padding:0;min-height:3px;animation:grow .6s;transform-origin:bottom}.chart span{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);font-size:11px}.chart button:hover{background:orange}
+@keyframes grow{from{transform:scaleY(.05)}}.stripe{background:#122941;border-radius:8px;margin:7px 0 17px;overflow:hidden}.stripe i{height:8px;display:block;background:var(--accent,#66e9ff);transition:width .6s}
+.band{padding:65px 6%;max-width:1540px;margin:auto}.band h2{font-size:clamp(32px,4vw,65px)}.band p{max-width:640px}.phone{max-width:278px;margin:auto;border:6px solid #45617a;border-radius:38px;background:#081a32;padding:26px 16px;box-shadow:0 0 66px #08baff22}.phone:before{content:'';display:block;width:75px;height:8px;border-radius:12px;margin:0 auto 24px;background:black}
+#end summary{cursor:pointer;font-weight:bold}.finale{background:linear-gradient(90deg,#041125,transparent),url(world.webp) center/cover;padding:13% 6%}
+footer{padding:32px 5%}.packet{position:relative;width:160px;margin:10px auto}.packet:before{content:'◆';position:absolute;color:cyan;animation:pass 1.6s infinite;filter:drop-shadow(0 0 8px cyan)}@keyframes pass{from{left:0}to{left:100%}}
+body:has(#inside:not([hidden])){overflow:hidden}
+@media(max-width:760px){.split{display:block}.split>div+div{border:0;padding:0}.scene:before{width:880px;left:50%;transform:translateX(-50%) scale(1.02)}.scene{padding:18px;min-height:220px}.topbar{gap:4px;padding:7px}.topbar button{padding:12px 8px}.sheet{font-size:15px}.band{padding:42px 5%}.chart{gap:3px}.chart span{font-size:9px}.stats div{min-width:40%}.mini{height:175px}.scene p{font-size:13px}.sheet .row button{min-height:42px}}
+@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
+.transfer{margin:9px auto 0;width:180px;background:linear-gradient(#00152e66,#00152e66),url(world.webp) center/cover;border-radius:10px;overflow:hidden}
+.transfer svg{display:block;width:100%}
+.mini{height:auto;aspect-ratio:1.95;max-height:390px}
+#notice{font-size:14px;text-align:center;min-width:235px}
+#inside .scene{animation:arrive .8s both}
+@keyframes arrive{from{filter:brightness(.35);opacity:.3;transform:scale(1.03)}}
+#inside{overflow-x:hidden}
+.sheet .stats strong{animation:enter .6s}
+body:has(#inside:not([hidden])) #notice{right:14px;left:auto;transform:none}
+@media(max-width:760px){.sheet .split{display:flex;flex-direction:column}.sheet .split>div+div{display:contents}.sheet .split>div:first-child{order:1}.sheet .split>div+div h3:last-of-type,.sheet li{order:2}.sheet .split>div+div h3:first-child{order:0}.transfer{display:none}#notice{bottom:6px;padding:10px}.mini{min-height:175px}.sheet .split .blue{margin:8px 0}}
