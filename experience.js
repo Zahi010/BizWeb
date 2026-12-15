@@ -29,13 +29,75 @@ const art=i=>'--x:'+(i%2*100)+'%;--y:'+Math.floor(i/2)*100/3+'%'
 const scene=(i,html)=>'<div class=scene style="'+art(i)+'">'+html+'</div>'
 function toggleMenu(v=!nav.classList.contains('open')){nav.classList.toggle('open',v);menu.setAttribute('aria-expanded',v)}
 function jump(i){toggleMenu(false);[story,platform,client,industry,gallery][i].scrollIntoView({behavior:still?'instant':'smooth'})}
-function reveal(){scrollTo({top:problem.offsetTop+problem.offsetHeight-innerHeight,behavior:still?'instant':'smooth'})}
-function transformScene(){
- let k=Math.max(0,Math.min(1,(scrollY-problem.offsetTop)/Math.max(1,problem.offsetHeight-innerHeight)))
- if(still)k=Math.round(k)
- problem.style.setProperty('--k',k);$('.after').inert=k<.5;$('.storytext').inert=k>=.5
+function reveal(){scrollTo({top:problem.offsetTop+problem.offsetHeight-$('.pin').offsetHeight,behavior:still?'instant':'smooth'})}
+// Convert each loose item in place, then route it into the case.
+const records=[
+ ['Client file','Apex Ventures',23,14,-12,19,18,'CRM','Apex Ventures'],
+ ['Form 12','Unsigned copy',49,23,9,50,13,'Application','Under review'],
+ ['KYC copies','ID scan.pdf',80,16,16,81,18,'Documents','ID verified'],
+ ['Call back','Who owns this?',14,48,8,12,48,'Consultant','Ravi Das'],
+ ['','','',0,0,50,47,'BizFlow','One shared record'],
+ ['Invoice 108','₹18,000 due',76,47,-10,88,48,'Invoice 108','₹18,000 due'],
+ ['Missed calls','3 from Apex',24,77,-17,19,78,'Client portal','Status visible'],
+ ['Ledger.xlsx','Draft • v4',55,69,13,50,85,'Reporting','₹18k outstanding'],
+ ['Follow-up','Today, 4 pm',83,85,5,81,78,'CRM follow-up','Today, 4 pm']
+]
+const board=$('#board'),wires=$('#wires')
+const actors=records.map(([title,note,x,y,angle,u,v,name,status],i)=>{
+ const node=document.createElement('div')
+ node.className='actor type'+i
+ node.style.cssText='left:'+u+'%;top:'+v+'%;--sprite:'+i%3*50+'% '+Math.floor(i/3)*50+'%'
+ node.innerHTML='<div class=object></div><div class=caseLegend>'+name+'<span>'+status+'</span></div>'
+ if(i!==4){
+  node.insertAdjacentHTML('beforeend','<div class=paper><b>'+title+'</b>'+note+'<i></i><i></i><i></i></div>')
+  const turn=50+(u-50)*.51
+  wires.insertAdjacentHTML('beforeend','<path pathLength="1" d="M'+u+' '+v+' L'+turn+' '+(v+(47-v)*.18)+' L'+(50+(u-50)*.29)+' 47 H50"/>')
+ }
+ board.append(node)
+ return {node,dx:(x-u)/100,dy:(y-v)/100,angle}
+})
+function ease(a,b,k){
+ const t=Math.min(1,Math.max(0,(k-a)/(b-a)))
+ return t*t*(3-2*t)
 }
-addEventListener('scroll',transformScene,{passive:true});transformScene()
+let previous=-1,frameId
+function transformScene(){
+ const progress=Math.max(0,Math.min(1,(scrollY-problem.offsetTop)/Math.max(1,problem.offsetHeight-$('.pin').offsetHeight)))
+ const k=still?[0,.60,1][Math.round(progress*2)]:progress
+ if(k===previous)return
+ previous=k
+ const size=board.clientWidth,height=board.clientHeight
+ problem.style.setProperty('--k',k)
+ problem.style.setProperty('--cold',ease(.16,.74,k))
+ problem.style.setProperty('--wire',ease(.61,.94,k))
+ for(const [i,{node,dx,dy,angle}] of actors.entries()){
+  if(i===4){
+   const appear=ease(.43,.79,k)
+   node.style.opacity=appear
+   node.style.transform='translate(-50%,-50%) scale('+(.55+.45*appear)+')'
+   continue
+  }
+  const delay=i%3*.045
+  const align=ease(.1+delay,.68+delay,k),lift=Math.sin(Math.PI*align)
+  const scan=ease(.29+delay,.50+delay,k)
+  node.style.setProperty('--scan',scan)
+  if(node.querySelector(".paper").hidden!==(scan===1))node.querySelector(".paper").hidden=scan===1
+  node.style.transform='translate(-50%,-50%) translate3d('+(size*dx*(1-align))+'px,'+(height*(dy*(1-align)-.053*lift))+'px,0) rotate('+angle*(1-align)+'deg) scale('+(1+lift*.09)+')'
+ }
+ const step=k<.32?0:k<.68?1:2
+ document.querySelectorAll('.pin article').forEach((a,i)=>{a.inert=i!==step;a.hidden=a.inert})
+}
+function queueScene(){
+ if(!frameId)frameId=requestAnimationFrame(()=>{frameId=0;transformScene()})
+}
+addEventListener('scroll',queueScene,{passive:true})
+addEventListener('resize',()=>{previous=-1;queueScene()})
+function stageLink(){
+ if(location.hash==='#shared'||location.hash==='#clarity')scrollTo(0,problem.offsetTop+(problem.offsetHeight-$('.pin').offsetHeight)*(location.hash==='#shared'?1:.5))
+}
+addEventListener('hashchange',stageLink)
+addEventListener('load',stageLink)
+transformScene()
 function motion(v=!still){still=v;document.body.classList.toggle('quiet',v);motionBtn.innerHTML=v?'▷ &nbsp; Motion':'Ⅱ &nbsp; Motion';motionBtn.setAttribute('aria-pressed',String(!v));land.style.transform='none';transformScene()}
 const motionBtn=$('#motion');motion(still)
 story.onpointermove=e=>{if(!still&&e.pointerType==='mouse')land.style.transform='scale(1.018) rotateY('+mx*3+'deg) rotateX('+(.5-e.clientY/innerHeight)*2+'deg)'}
@@ -118,8 +180,6 @@ function draft(e){e.preventDefault();let f=new FormData(e.target);modal('<small>
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)})
 
 
-const scatter=[['Application.xlsx','Application',18,19,50,10],['Missed call · 3','Client',72,25,84,37],['Invoice pending','Billing',63,80,73,82],['Follow-up overdue','Messages',16,68,26,82],['ID copy.pdf','Documents',45,43,15,37]]
-pieces.innerHTML=scatter.map(([a,b,x,y,u,v])=>'<div style="--a:'+x+'%;--b:'+y+'%;--dx:'+(u-x)+'%;--dy:'+(v-y)+'%"><span>'+a+'</span><b>'+b+'</b></div>').join('')
 const challenges=['Client details are scattered across teams.','Early inquiries slip away between meetings.','Registrations stall when nobody owns the next step.','Clients keep sending the same files.','A missing record holds up a filing.','Completed work gets separated from billing.','Walk-in customers return just to check status.']
 const industryTags=['Client records · Receivables','CRM · Proposals','Applications · Assignments','KYC · Verification','Reports · Workloads','GST invoices · Payments','Client portal · Receipts']
 const sprite=k=>'background-position:'+k%3*50+'% '+Math.floor(k/3)*50+'%'
