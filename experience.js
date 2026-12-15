@@ -1,7 +1,7 @@
 function focusRoad(i){Array.from(paths.children).forEach((p,k)=>p.classList.toggle('lit',k===i||i===7))}
 const coords=[[26,23,23,22],[52,15,22,19],[81,21,24,21],[90,46,19,24],[81,72,28,28],[22,71,29,28],[12,44,24,23],[53,41,28,31]]
 // Bridge centerlines in the native 1672 × 941 campus coordinates.
-const employeeSpan='M438 460 C484 464 504 436 564 441'
+const employeeSpan='M396 475 C430 452 455 463 492 446 S548 436 566 437'
 const routes=[
  'M513 323 C605 338 565 378 624 396',
  'M997 222 C1054 230 1075 265 1037 294',
@@ -11,38 +11,12 @@ const routes=[
  'M502 566 Q558 518 634 510',
  employeeSpan
 ]
-// Structural deck, glazed parapets and recessed light strips share the particle path.
+// Local photographic inset registered to the original campus artboard.
 paths.insertAdjacentHTML('beforebegin',`<svg id="employeeCrossing" aria-hidden="true" viewBox="0 0 1672 941" preserveAspectRatio="none" style="filter:none">
 <defs>
- <path id="spanAxis" d="${employeeSpan}" fill="none"/>
- <linearGradient id="fascia"><stop stop-color="#193847"/><stop offset=".23" stop-color="#356379"/><stop offset=".5" stop-color="#123551"/><stop offset=".8" stop-color="#2e6178"/><stop offset="1" stop-color="#aac6d5"/></linearGradient>
- <linearGradient id="surface"><stop stop-color="#b9cbd5"/><stop offset=".2" stop-color="#467289"/><stop offset=".52" stop-color="#226582"/><stop offset=".83" stop-color="#39748a"/><stop offset="1" stop-color="#cbdfef"/></linearGradient>
  <linearGradient id="signFace"><stop stop-color="#042337"/><stop offset=".38" stop-color="#051327"/><stop offset=".86" stop-color="#08182b"/><stop offset="1" stop-color="#233042"/></linearGradient>
- <filter id="beamLight" x="-40%" y="-130%" width="180%" height="360%"><feGaussianBlur stdDeviation="2.7"/></filter>
 </defs>
-<defs>
- <linearGradient id="landings"><stop stop-color="white" stop-opacity="0"/><stop offset=".09" stop-color="white"/><stop offset=".9" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
- <mask id="abutments" maskUnits="userSpaceOnUse" x="430" y="410" width="150" height="90"><rect x="437" y="410" width="128" height="90" fill="url(#landings)"/></mask>
- <filter id="deckSoft" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation=".58"/></filter>
-</defs>
-<g stroke-linecap="butt" mask="url(#abutments)" filter="url(#deckSoft)">
- <use href="#spanAxis" y="10" stroke="#081e30" stroke-width="22"/>
- <use href="#spanAxis" y="7" stroke="url(#fascia)" stroke-width="25"/>
- <use href="#spanAxis" y="16" stroke="#59ccff" stroke-width="1.4"/>
- <use href="#spanAxis" stroke="#d7e0e2" stroke-width="27"/>
- <use href="#spanAxis" stroke="url(#surface)" stroke-width="23"/>
- <use href="#spanAxis" stroke="#00eaff" stroke-width="14" opacity=".65" filter="url(#beamLight)"/>
- <use href="#spanAxis" stroke="#27dbff" stroke-width="10"/>
- <use href="#spanAxis" stroke="#0674a9" stroke-width="6"/>
- <use href="#spanAxis" stroke="#afffff" stroke-width="1.7"/>
- <use href="#spanAxis" y="-10" stroke="#fff1d9" stroke-width="2"/>
- <use href="#spanAxis" y="11" stroke="#ffe1ac" stroke-width="2.2"/>
- <g stroke="#d8efff" stroke-width="1.2">
-  <path d="M447 450v-8M468 447v-8M489 441v-8M511 435v-8M533 431v-8M555 430v-8M447 472v-7M468 469v-7M489 463v-7M511 457v-7M533 453v-7M555 452v-7"/>
-  <use href="#spanAxis" y="-18"/><use href="#spanAxis" y="5" opacity=".82"/>
- </g>
- <use href="#spanAxis" y="12" stroke="#ffba67" stroke-dasharray="5 21" stroke-width="2.5"/>
-</g>
+<image href="employee-bridge.webp" x="375" y="405" width="210" height="100"/>
 <g transform="matrix(1 -.108 0 1 155 386)">
  <rect width="226" height="18" rx="3" fill="url(#signFace)"/>
  <text x="113" y="14" text-anchor="middle" fill="#effaff" font-family="Arial,sans-serif" font-size="14.6" font-weight="600" textLength="217" lengthAdjust="spacingAndGlyphs">Staff · Roles · Assignments</text>
