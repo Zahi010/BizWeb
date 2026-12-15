@@ -30,62 +30,85 @@ const scene=(i,html)=>'<div class=scene style="'+art(i)+'">'+html+'</div>'
 function toggleMenu(v=!nav.classList.contains('open')){nav.classList.toggle('open',v);menu.setAttribute('aria-expanded',v)}
 function jump(i){toggleMenu(false);[story,platform,client,industry,gallery][i].scrollIntoView({behavior:still?'instant':'smooth'})}
 function reveal(){scrollTo({top:problem.offsetTop+problem.offsetHeight-$('.pin').offsetHeight,behavior:still?'instant':'smooth'})}
-// Convert each loose item in place, then route it into the case.
+// One scene clock. Each row carries its own printed reference into the linked record.
+// reference, source, result, start x/y, angle, destination x/y, sequence, bow
 const records=[
- ['Client file','Apex Ventures',23,14,-12,19,18,'CRM','Apex Ventures'],
- ['Form 12','Unsigned copy',49,23,9,50,13,'Application','Under review'],
- ['KYC copies','ID scan.pdf',80,16,16,81,18,'Documents','ID verified'],
- ['Call back','Who owns this?',14,48,8,12,48,'Consultant','Ravi Das'],
- ['','','',0,0,50,47,'BizFlow','One shared record'],
- ['Invoice 108','₹18,000 due',76,47,-10,88,48,'Invoice 108','₹18,000 due'],
- ['Missed calls','3 from Apex',24,77,-17,19,78,'Client portal','Status visible'],
- ['Ledger.xlsx','Draft • v4',55,69,13,50,85,'Reporting','₹18k outstanding'],
- ['Follow-up','Today, 4 pm',83,85,5,81,78,'CRM follow-up','Today, 4 pm']
+ ['Apex Ventures','Customers.xlsx','CRM · Client profile',15,17,-12,24,14,0,1],
+ ['Form 12','Application','Under review',46,21,8,56,18,1,-1],
+ ['KYC · ID copy','Loose copies','Verified',81,14,13,85,12,2,-1],
+ ['Ravi Das','Form 12','Form 12 · Consultant',19,47,7,13,49,4,1],
+ ['BizFlow','','One shared record',49,49,0,49,49,0,0],
+ ['Invoice 108','Q-62 • ₹18k','₹0 paid · ₹18k due',74,47,-9,82,48,3,1],
+ ['Apex · Form 12','3 calls','Portal · Under review',14,80,-12,24,80,5,-1],
+ ['₹18,000','Ledger.xlsx','Total outstanding',48,76,10,54,84,3.4,1],
+ ['Call · 4 pm','Apex','Apex · Follow-up',84,82,7,84,79,4.4,-1]
 ]
 const board=$('#board'),wires=$('#wires')
-const actors=records.map(([title,note,x,y,angle,u,v,name,status],i)=>{
+const actors=records.map(([ref,source,result,x,y,angle,u,v,order,bow],i)=>{
  const node=document.createElement('div')
  node.className='actor type'+i
  node.style.cssText='left:'+u+'%;top:'+v+'%;--sprite:'+i%3*50+'% '+Math.floor(i/3)*50+'%'
- node.innerHTML='<div class=object></div><div class=caseLegend>'+name+'<span>'+status+'</span></div>'
+ node.innerHTML='<div class=object></div><div class=identity><strong>'+ref+'</strong><span>'+result+'</span></div>'
+ let link,signal
  if(i!==4){
-  node.insertAdjacentHTML('beforeend','<div class=paper><b>'+title+'</b>'+note+'<i></i><i></i><i></i></div>')
-  const turn=50+(u-50)*.51
-  wires.insertAdjacentHTML('beforeend','<path pathLength="1" d="M'+u+' '+v+' L'+turn+' '+(v+(47-v)*.18)+' L'+(50+(u-50)*.29)+' 47 H50"/>')
+  const faces=['A • Account   /   01','Applicant   /   Apex','Identity proof','Case owner','','Balance due','Any update?','Receivables','Follow up']
+  const stack=[2,3,5,8].includes(i)?'<div class="leaf far"></div><div class=leaf>'+(i===5?'Q-62':'')+'</div>':''
+  node.insertAdjacentHTML('afterbegin',stack+'<div class=sheet><b>'+source+'</b><small>'+faces[i]+'</small><i></i><i></i><i></i></div><div class=beam></div>')
+  // Two bends carry the signal along a dedicated rail to the base of the chip.
+  const mx=(u+49)/2+bow*3,my=(v+49)/2
+  const d='M'+u+' '+v+' Q'+mx+' '+v+' '+mx+' '+my+' T49 49'
+  wires.insertAdjacentHTML('beforeend','<path pathLength="1" d="'+d+'"/><path class=signal pathLength="1" d="'+d+'"/>')
+  signal=wires.lastElementChild;link=signal.previousElementSibling
  }
  board.append(node)
- return {node,dx:(x-u)/100,dy:(y-v)/100,angle}
+ return {node,link,signal,dx:(x-u)/100,dy:(y-v)/100,angle,order,bow}
 })
 function ease(a,b,k){
  const t=Math.min(1,Math.max(0,(k-a)/(b-a)))
  return t*t*(3-2*t)
 }
 let previous=-1,frameId
+const copyStages=document.querySelectorAll('.pin article')
 function transformScene(){
  const progress=Math.max(0,Math.min(1,(scrollY-problem.offsetTop)/Math.max(1,problem.offsetHeight-$('.pin').offsetHeight)))
- const k=still?[0,.60,1][Math.round(progress*2)]:progress
+ const k=still?[0,.72,1][Math.round(progress*2)]:progress
  if(k===previous)return
  previous=k
- const size=board.clientWidth,height=board.clientHeight
+ const size=board.clientWidth,height=board.clientHeight,compact=size<490
  problem.style.setProperty('--k',k)
- problem.style.setProperty('--cold',ease(.16,.74,k))
- problem.style.setProperty('--wire',ease(.61,.94,k))
- for(const [i,{node,dx,dy,angle}] of actors.entries()){
-  if(i===4){
-   const appear=ease(.43,.79,k)
-   node.style.opacity=appear
-   node.style.transform='translate(-50%,-50%) scale('+(.55+.45*appear)+')'
+ problem.style.setProperty('--cold',ease(.22,.77,k))
+ problem.style.setProperty('--wire',1)
+ for(const {node,dx,dy,angle,order,bow,link,signal} of actors){
+  const style=node.style
+  if(!link){
+   const appear=ease(.52,.84,k)
+   style.opacity=appear
+   style.transform='translate(-50%,-50%) scale('+(.4+.6*appear)+')'
    continue
   }
-  const delay=i%3*.045
-  const align=ease(.1+delay,.68+delay,k),lift=Math.sin(Math.PI*align)
-  const scan=ease(.29+delay,.50+delay,k)
-  node.style.setProperty('--scan',scan)
-  if(node.querySelector(".paper").hidden!==(scan===1))node.querySelector(".paper").hidden=scan===1
-  node.style.transform='translate(-50%,-50%) translate3d('+(size*dx*(1-align))+'px,'+(height*(dy*(1-align)-.053*lift))+'px,0) rotate('+angle*(1-align)+'deg) scale('+(1+lift*.09)+')'
+  const delay=order*.052
+  const lift=ease(.07+delay,.29+delay,k)
+  const gather=ease(.17+delay,.34+delay,k)
+  const scan=ease(.255+delay,.448+delay,k)
+  const settle=.73+order*.026
+  const travel=ease(.39+delay,settle,k)
+  const arc=Math.sin(Math.PI*travel),hover=lift*(1-travel)
+  const active=Math.sin(Math.PI*ease(.085+delay,.49+delay,k))
+  const tx=size*(dx*(1-travel)+bow*.043*arc)
+  const ty=height*(dy*(1-travel)-.036*hover+.014*bow*arc)
+  style.setProperty('--scan',scan)
+  style.setProperty('--loose',1-gather)
+  style.setProperty('--lit',active)
+  style.setProperty('--edge',Math.sin(Math.PI*scan))
+  style.zIndex=1+Math.round(active*10)
+  style.transform='translate(-50%,-50%) translate3d('+tx+'px,'+ty+'px,0) perspective(650px) rotateX('+(compact?0:-16*active)+'deg) rotateY('+(compact?0:bow*14*active)+'deg) rotate('+angle*(1-lift)+'deg) scale('+(1+active*(compact?.06:.13))+')'
+  const flow=ease(settle,settle+.125,k)
+  link.style.strokeDashoffset=1-flow
+  signal.style.strokeDashoffset=.055-1.055*flow
+  signal.style.opacity=Math.sin(Math.PI*flow)
  }
- const step=k<.32?0:k<.68?1:2
- document.querySelectorAll('.pin article').forEach((a,i)=>{a.inert=i!==step;a.hidden=a.inert})
+ const step=k<.30?0:k<.895?1:2
+ copyStages.forEach((a,i)=>{if(a.hidden!==(i!==step))a.inert=a.hidden=i!==step})
 }
 function queueScene(){
  if(!frameId)frameId=requestAnimationFrame(()=>{frameId=0;transformScene()})
