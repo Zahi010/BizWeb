@@ -2,11 +2,13 @@
 const config={login:'https://bizflowerp.vercel.app/',demo:'https://bizflowerp.vercel.app/',contactEmail:''}
 const galleryItems=[
  ['Portal access','portal.webp','Actual ERP capture · Choose a demo role under “Explore Demo Environment” or sign in with your account.'],
- ['Dashboard','','Executive dashboard with application counts and revenue.'],
- ['CRM','','Lead pipeline and customer history.'],
- ['Applications','','Service milestones and document verification.'],
- ['Client view','','Customer view of progress, proposals and receipts.'],
- ['Finance','','Invoice detail, reference status and reporting.']]
+ ['Administrator dashboard','','See revenue, open cases and workload in the executive overview.'],
+ ['CRM','','Follow inquiries through the lead pipeline and customer history.'],
+ ['Service management','','Inspect the consultant and six application milestones.'],
+ ['Documents','','Check KYC submissions, verification and rejection reasons.'],
+ ['Finance','','Review quotes, GST invoices, payment references and receipts.'],
+ ['Reports & analytics','','Compare income and expenses across the Indian financial year.'],
+ ['Client portal','','Check service progress and billing from the customer’s side.']]
 const modules=[
  ['CRM','Customer relationships','Keep the next conversation in sight.','Move from inquiry to onboarding without losing the notes, follow-up dates or consultant behind each conversation.','Kanban and table views|Customer history|Follow-ups and ownership','Inquiry received|Call scheduled|Customer onboarded','Website inquiry|Ravi Das · Friday at 10:30|Customer profile created'],
  ['Service Management','Operations centre','Know where every case stands.','See the service category, assigned consultant and complete application history together. Find the milestone that needs attention.','Service categories|Consultant assignments|Six-stage tracking','New|Documents Pending|Under Review|Processing|Waiting for Approval|Completed','Registration · #308|ID requested|Consultant review|Filing prepared|Decision pending|Client updated'],
@@ -19,16 +21,13 @@ const modules=[
 ]
 const names=modules.map(m=>m[0]),short=['CRM','Services','Documents','Finance','Analytics','Client Portal','Team','HQ']
 const tourSteps=[
- [0,0,'A new inquiry','Apex Ventures asks about company formation.'],
- [0,1,'The team follows up','Ravi takes ownership of the lead and schedules a call.'],
- [0,2,'A customer comes on board','The team converts the lead and keeps the conversation history.'],
- [3,0,'A clear quotation','The fee is ₹18,000. Illustrative GST adds ₹3,240.'],
- [1,0,'The application opens','Ravi takes case #308. The client can now track each milestone.'],
- [2,3,'Documents checked','The client submits an ID. A reviewer verifies the replacement and links it to the case.'],
- [1,5,'From review to completion','The consultant tracks processing and approval. The client sees the updated status.'],
- [3,1,'The quote becomes an invoice','The approved amount carries over to invoice BF-108.'],
- [3,3,'Payment confirmed','The client submits a UTR. The accountant checks it and records the payment.'],
- [5,6,'One case, two outcomes','The client gets a receipt. Finance sees ₹15,000 profit after ₹3,000 in costs, excluding GST.']]
+ ['Connected business','A new company takes shape.','Apex Ventures needs help with registration. Follow the case across BizFlow.','Inquiry · Company formation'],
+ ['Relationships','A conversation becomes a case.','Ravi schedules a call and converts the lead. The notes stay with the customer.','Inquiry → Follow-up → Customer'],
+ ['Service operations','Everyone knows the next step.','Ravi coordinates the registration. Each milestone shows the team what still needs attention.','New · Documents pending · Under review · Processing · Waiting for approval · Completed'],
+ ['Document management','One place for every file.','A reviewer requests a replacement ID. The new copy is verified and linked to application #308.','Submitted → Replaced → Verified'],
+ ['Finance','From quote to receipt.','A fee of ₹18,000 plus ₹3,240 GST becomes an invoice. Finance checks the reference and records payment.','Q-52 → BF-108 → Paid · ₹21,240'],
+ ['Client experience','An answer without a call.','The client checks progress on desktop and finds the payment confirmation on mobile.','Receipt R-108 · ₹0 outstanding'],
+ ['Business intelligence','The whole case comes into focus.','With GST excluded, ₹18,000 in revenue less ₹3,000 in costs leaves ₹15,000 in profit.','1 completed case · ₹15,000 profit']]
 const perspectives=[
  ['Administrator','Executive view','₹18,000 revenue','Review income before GST and the updated outstanding balance.'],
  ['Manager','Operations view','Case #308 complete','Review the completed application and team workload.'],

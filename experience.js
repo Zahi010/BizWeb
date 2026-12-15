@@ -6,7 +6,7 @@ let ctx=fx.getContext('2d'),last=0,burst=[],mx=0
 addEventListener('pointermove',e=>mx=e.clientX/innerWidth-.5)
 function animate(t){
 requestAnimationFrame(animate)
-if(!ctx||still||scrollY>story.offsetHeight||document.hidden){fx.hidden=true;return}
+if(!ctx||full.open||still||scrollY>story.offsetHeight||document.hidden){fx.hidden=true;return}
 fx.hidden=false;if(t-last<42)return;last=t;ctx.clearRect(0,0,1672,941);ctx.globalCompositeOperation='screen'
 for(let k=0;k<100;k++){
 let x=766+k*1.28,y=570+(t*.15+k*37)%99
@@ -46,14 +46,13 @@ order.forEach((i,k)=>{let el=dock.children[k],hot=all('.hot')[i]
  item.onmouseenter=item.onfocus=()=>{hot.classList.add('on');el.classList.add('active');focusRoad(i)}
  item.onmouseleave=item.onblur=()=>{hot.classList.remove('on');el.classList.remove('active');focusRoad(-1)}
  }})
-function choice(k,sector=false){
- let list=sector?industries:order,el=sector?sectors:choices,pane=sector?use:feature
- if(!el.children.length)el.innerHTML=list.map((v,j)=>button('<span>0'+(j+1)+'</span>'+(sector?v[0]:names[v])+'<b>→</b>','choice('+j+','+sector+')')).join('')
- Array.from(el.children).forEach((b,j)=>b.setAttribute('aria-pressed',k===j))
- let i=sector?list[k][1]:list[k],d=sector?list[k]:modules[i]
- pane.innerHTML=scene(i,'<small>'+names[i]+'</small><h3>'+d[2]+'</h3><p>'+d[3]+'</p>'+button('Enter showroom →','visit('+i+')','blue'))
+function choice(k){
+ if(!choices.children.length)choices.innerHTML=order.map((v,j)=>button('<span>0'+(j+1)+'</span>'+names[v]+'<b>→</b>','choice('+j+')')).join('')
+ Array.from(choices.children).forEach((b,j)=>b.setAttribute('aria-pressed',k===j))
+ let i=order[k],d=modules[i]
+ feature.innerHTML=scene(i,'<small>'+names[i]+'</small><h3>'+d[2]+'</h3><p>'+d[3]+'</p>'+button('Enter showroom →','visit('+i+')','blue'))
 }
-choice(0);choice(0,true)
+choice(0)
 let tick=0,room=-1,chapter=0,elapsed=0,playing=false,clock=0,entering=false
 function chart(){
  return '<div class=plot>'+[9,13,12,16,15,18].map((v,j)=>'<div><b>'+v+'k</b><i style="height:'+v*5+'px"></i><span>'+['Apr','May','Jun','Jul','Aug','Sep'][j]+'</span></div>').join('')+'</div>'
@@ -67,10 +66,8 @@ function previewCycle(){
  if(document.hidden||room>=0&&sequencePaused||room<0&&still)return
  tick++
  if(room>=0){$('#display').innerHTML=preview(room,tick);return}
- if(!full.open){phone.innerHTML=preview(5,tick);if(tick%2===0&&!people.matches(':focus-within,:hover'))perspective((tick/2)%5,false)}
+ if(!full.open){if(tick%2===0&&!people.matches(':focus-within,:hover'))perspective((tick/2)%5,false)}
 }
-phone.innerHTML=preview(5,0)
-graph.innerHTML='<div class=sample><small>Illustrative revenue · INR</small>'+chart()+'<div class=matrix>September revenue<b>₹18,000</b>Expenses<b>₹3,000</b>Profit before tax<b>₹15,000</b></div></div>'
 setInterval(previewCycle,3100)
 function zoomTo(el,i,z){
  let [x,y]=coords[i]
@@ -94,35 +91,6 @@ let sequencePaused=false
 function pauseSequence(b){sequencePaused=!sequencePaused;b.textContent=sequencePaused?'Play sequence':'Pause sequence';if(!sequencePaused)nextView()}
 function nextView(){$('#display').innerHTML=preview(room,++tick)}
 full.onclose=()=>{playing=false;room=-1;clearTimeout(clock);camera.style.transform='none';focusRoad(-1);all('.hot.on,#dock .active').forEach(x=>x.classList.remove('on','active'));full.innerHTML=''}
-function tour(){
- toggleMenu(false);room=-1
- full.innerHTML='<div class=film><div id=flight><img src=world.webp alt="Campus journey"><svg viewBox="0 0 1672 941" preserveAspectRatio=none>'+routes.map(d=>'<path class=route pathLength="100" d="'+d+'"/>').join('')+'</svg></div><div id=narrative aria-live=polite></div><div class=transport><div id=chapters></div><div class=row>'+button('Exit tour','full.close()')+button('Previous','seek(chapter-1)')+'<button class=blue id=play onclick="playPause()"></button>'+button('Next','seek(chapter+1)')+button('Skip','seek(9,false)')+button('Replay','seek(0,true)')+'</div></div></div>'
- full.showModal();full.scrollTop=0;seek(0,true)
-}
-function seek(k,run=playing){
- clearTimeout(clock);chapter=Math.max(0,Math.min(9,k));playing=run&&k<10;elapsed=0
- let [i,n,h,p]=tourSteps[chapter]
- $('#narrative').innerHTML='<small>'+String(chapter+1).padStart(2,'0')+'   /   '+names[i]+'</small><h2>'+h+'</h2><p>'+p+'</p><div id=miniPreview>'+preview(i,n)+'</div>'+(chapter===9?demoLink:'')
- $('#chapters').innerHTML=tourSteps.map((a,j)=>'<button aria-label="'+a[2]+'" class="'+(j<=chapter?'current':'')+'" onclick="seek('+j+')"></button>').join('')
- let flight=$('#flight');flight.style.transform='none'
- all('#flight path').forEach((x,j)=>x.classList.toggle('lit',j===i||j===tourSteps[Math.max(0,chapter-1)][0]))
- $('#play').textContent=playing?'Pause':'Play'
- if(playing)runClock()
-}
-function runClock(){
- if(!playing)return
- if(!document.hidden)elapsed++
- let [i,n]=tourSteps[chapter]
- if(elapsed===2&&[5,6,8].includes(chapter))$('#miniPreview').innerHTML=preview(i,0);if(elapsed===11&&!still)zoomTo($('#flight'),i,1.68)
- if(elapsed===48)$('#flight').style.transform='none'
- if([5,6,8].includes(chapter)&&[12,24,36,48,60].includes(elapsed))$('#miniPreview').innerHTML=preview(i,Math.min(n,elapsed/12))
- if(elapsed===70){if(chapter<9)seek(chapter+1);else{playing=false;$('#play').textContent='Replay'};return}
- clock=setTimeout(runClock,100)
-}
-function playPause(){
- if(elapsed>=70){seek(0,true);return}
- clearTimeout(clock);playing=!playing;$('#play').textContent=playing?'Pause':'Play';if(playing)runClock()
-}
 let chosen=false
 function perspective(k,manual=true){
  if(!manual&&chosen)return
@@ -136,7 +104,7 @@ function galleryView(k){
  let [title,path,info]=galleryItems[k]
  if(!picker.children.length)picker.innerHTML=galleryItems.map((a,j)=>button(a[0],'galleryView('+j+')')).join('')
  Array.from(picker.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===k))
- galleryText.textContent=info
+ caption.textContent=path?"Actual ERP capture":"Capture pending";subject.textContent=title;galleryText.textContent=info
  $('#screen').innerHTML=path?'<button aria-label="Enlarge ERP capture" onclick="enlarge('+k+')"><img loading=lazy src="'+path+'" alt="'+title+'">Expand capture →</button>':'<div class=missing><small>Product capture pending</small><h3>'+title+'</h3>Open the live demo to see the interface.</div>'
 }
 galleryView(0)
@@ -148,4 +116,58 @@ function contact(general=false){
 }
 function draft(e){e.preventDefault();let f=new FormData(e.target);modal('<small>Unsent request</small><h2>Request preview</h2><p id=note></p>'+demoLink);$('#note').textContent=f.get('company')+' would like a BizFlow walkthrough focused on '+f.get('area')+'. Reply to '+f.get('email')+'.'}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)})
+
+
+const scatter=[['Application.xlsx','Application',18,19,50,10],['Missed call · 3','Client',72,25,84,37],['Invoice pending','Billing',63,80,73,82],['Follow-up overdue','Messages',16,68,26,82],['ID copy.pdf','Documents',45,43,15,37]]
+pieces.innerHTML=scatter.map(([a,b,x,y,u,v])=>'<div style="--a:'+x+'%;--b:'+y+'%;--dx:'+(u-x)+'%;--dy:'+(v-y)+'%"><span>'+a+'</span><b>'+b+'</b></div>').join('')
+const challenges=['Client details are scattered across teams.','Early inquiries slip away between meetings.','Registrations stall when nobody owns the next step.','Clients keep sending the same files.','A missing record holds up a filing.','Completed work gets separated from billing.','Walk-in customers return just to check status.']
+const industryTags=['Client records · Receivables','CRM · Proposals','Applications · Assignments','KYC · Verification','Reports · Workloads','GST invoices · Payments','Client portal · Receipts']
+const sprite=k=>'background-position:'+k%3*50+'% '+Math.floor(k/3)*50+'%'
+let active=0
+sectors.innerHTML=industries.map(([title],k)=>'<button aria-label="'+title+'" onclick="sectorAt('+k+')"><i style="'+sprite(k)+'"></i></button>').join('')
+function sectorAt(k){
+ active=(k+7)%7
+ const [name,,headline,description]=industries[active]
+ editorial.innerHTML='<div class=spread><div class=field style="'+sprite(active)+'"></div><div class=storyline><small>0'+(active+1)+' / 07   ·   '+industryTags[active]+'</small><h3>'+name+'</h3><b>'+challenges[active]+'</b><p>'+description+'</p>'+demoLink+'</div></div>'
+ Array.from(sectors.children).forEach((el,j)=>el.setAttribute('aria-pressed',active===j))
+}
+sectorAt(0)
+const months=['Apr','May','Jun','Jul','Aug','Sep'],rev=[9,13,12,16,15,18],cost=[4,6,4,5,7,3],due=[2,3,6,4,1,0]
+graph.innerHTML=rev.map((v,j)=>'<button aria-label="'+months[j]+' financial summary" onclick="financeAt('+j+')"><b>'+v+'</b><i style="height:'+v*8+'px"></i><i style="height:'+cost[j]*8+'px"></i><span>'+months[j]+'</span></button>').join('')
+function financeAt(k){
+ Array.from(graph.children).forEach((el,j)=>el.setAttribute('aria-pressed',k===j))
+ totals.innerHTML='<small>'+months[k]+'   /   Profit excluding GST</small><h2>'+rs((rev[k]-cost[k])*1000)+'</h2><div class=matrix>Revenue<b>'+rs(rev[k]*1000)+'</b>Expenses<b>'+rs(cost[k]*1000)+'</b>Outstanding<b>'+rs(due[k]*1000)+'</b></div><p>Select a month to compare. The Indian financial year runs April to March.</p>'
+}
+financeAt(5)
+const observe=new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('seen',e.isIntersecting)))
+;[graph,client,security,$('.finale')].forEach(el=>observe.observe(el))
+let prevTime=0
+function tour(){
+ toggleMenu(false);room=-1
+ full.innerHTML='<div class=movie><div id=stage aria-live=polite></div><div class=transport><div id=chapters></div><div class=row>'+button('Exit tour','full.close()')+button('Previous','seek(chapter-1)')+'<button class=blue id=play onclick="playPause()"></button>'+button('Next','seek(chapter+1)')+button('Skip','seek(6,false)')+button('Replay','seek(0,true)')+'</div></div></div>'
+ chapters.innerHTML=tourSteps.map((a,j)=>'<button aria-label="'+a[0]+'" onclick="seek('+j+')"></button>').join('')
+ full.showModal();full.scrollTop=0;seek(0,true)
+}
+function seek(k,run=playing){
+ clearTimeout(clock);chapter=Math.max(0,Math.min(6,k));playing=run;elapsed=0
+ const [name,h,p,note]=tourSteps[chapter]
+ let art=['isle','f1','f2','paperwork','f3','commute','metrics'][chapter]
+ stage.className='shot'+chapter
+ stage.innerHTML='<div class="still '+art+'">'+(chapter===6?'<div class=summary><small>Illustrative case · INR</small><h2>₹15,000</h2>Profit <hr>Revenue   ₹18,000<hr>Costs   ₹3,000<hr>Outstanding   ₹0</div>':chapter===5?'<div class=slip>Payment confirmed<br>Receipt R-108</div>':'')+'</div><div class=script><small>0'+(chapter+1)+' / 07   ·   '+name+'</small><h2>'+h+'</h2><p>'+p+'</p><div class=cue>'+note+'</div>'+(chapter===6?demoLink:'')+'</div>'
+ Array.from(chapters.children).forEach((x,j)=>x.classList.toggle('current',j<=chapter))
+ prevTime=performance.now();runClock()
+}
+function runClock(){
+ let now=performance.now()
+ if(!document.hidden&&playing)elapsed+=Math.min(300,now-prevTime)
+ prevTime=now
+ if(elapsed>=7400){if(chapter<6)return seek(chapter+1,true);playing=false}
+ stage.classList.toggle('paused',!playing)
+ play.textContent=playing?'Pause':elapsed>=7400?'Replay':'Play'
+ if(playing)clock=setTimeout(runClock,80)
+}
+function playPause(){
+ if(elapsed>=7400)return seek(0,true)
+ clearTimeout(clock);playing=!playing;prevTime=performance.now();runClock()
+}
 

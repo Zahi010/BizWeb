@@ -8,9 +8,11 @@ The public gallery reads galleryItems in business.js. Set the second field of ea
 | Dashboard | dashboard.webp | Demo administrator overview with revenue, expenses, applications and workload |
 | CRM | crm.webp | Lead Kanban board, with a second optional table capture |
 | Applications | applications.webp | Consultant timeline and verification state. Hide document contents. |
+| Documents | documents.webp | Demo KYC list with verification and rejection states |
+| Reports and analytics | reports.webp | Revenue and expense trends for one labelled financial year |
 | Client view | client.webp | Demo customer milestones, assigned consultant, notification and receipt |
 | Finance | finance.webp | GST invoice, payment reference status, outstanding balance and April–March report |
 
 Use approved sample data only. Remove personal details, real references, document identifiers and browser chrome. Prefer 1440 × 900 WebP. For a future optional recording, capture an uninterrupted 15–25 second MP4 per module and prepare captions. No authenticated recordings are bundled.
 
-world.webp, manual.webp and spaces.webp are conceptual artwork. All showroom screens, tour graphics, charts and role summaries are illustrative. None is an authenticated ERP capture.
+world.webp, fields.webp, film.webp and spaces.webp are conceptual artwork. All showroom screens, tour graphics, charts and role summaries are illustrative. None is an authenticated ERP capture.
