@@ -16,7 +16,7 @@ paths.insertAdjacentHTML('beforebegin',`<svg id="employeeCrossing" aria-hidden="
 <defs>
  <linearGradient id="signFace"><stop stop-color="#042337"/><stop offset=".38" stop-color="#051327"/><stop offset=".86" stop-color="#08182b"/><stop offset="1" stop-color="#233042"/></linearGradient>
 </defs>
-<image href="employee-bridge.webp" x="375" y="405" width="210" height="100"/>
+<image href="${environmentURL('employee-bridge')}" x="375" y="405" width="210" height="100"/>
 <g transform="matrix(1 -.108 0 1 155 386)">
  <rect width="226" height="18" rx="3" fill="url(#signFace)"/>
  <text x="113" y="14" text-anchor="middle" fill="#effaff" font-family="Arial,sans-serif" font-size="14.6" font-weight="600" textLength="217" lengthAdjust="spacingAndGlyphs">Staff · Roles · Assignments</text>
@@ -606,14 +606,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)})
 
 const sprite=k=>'background-position:'+k%3*50+'% '+Math.floor(k/3)*50+'%'
 let active=0
-sectors.innerHTML=industries.map(([title,tile],k)=>'<button aria-label="'+title+'" onclick="sectorAt('+k+')"><i style="'+sprite(tile)+'"></i></button>').join('')
+sectors.innerHTML=industries.map(([title,tile],k)=>'<button aria-label="'+title+'" onclick="sectorAt('+k+')"><i data-tile="'+tile+'" style="'+sprite(tile)+'"></i></button>').join('')
 function industryCopy(i){
  const [name,,tag,challenge,description]=industries[i]
  return '<div><small>0'+(i+1)+' / 0'+industries.length+'   ·   '+tag+'</small></div><h3>'+name+'</h3><div><b>'+challenge+'</b></div><p>'+description+'</p>'+demoLink+'<button class=personalDemo onclick="contact()">Request a Personalized Demo</button>'
 }
 function sectorAt(k){
  active=(k+industries.length)%industries.length
- editorial.innerHTML='<div class=spread><div class=field><div style="'+sprite(industries[active][1])+'"></div></div><div class=storyline>'+industryCopy(active)+'</div></div>'
+ editorial.innerHTML='<div class=spread><div class=field data-tile="'+industries[active][1]+'"><div style="'+sprite(industries[active][1])+'"></div></div><div class=storyline>'+industryCopy(active)+'</div></div>'
  Array.from(sectors.children).forEach((el,j)=>el.setAttribute('aria-pressed',active===j))
 }
 sectorAt(0)
@@ -667,6 +667,14 @@ function seek(k,run=playing){
  let art=['isle','f1','f2','paperwork','f3','commute','metrics'][chapter]
  stage.className='shot'+chapter
  stage.innerHTML='<div class="still '+art+'">'+(chapter===6?'<div class=summary><small>Illustrative case · INR</small><h2>₹15,000</h2>Profit <hr>Revenue   ₹18,000<hr>Costs   ₹3,000<hr>Outstanding   ₹0</div>':chapter===5?'<div class=slip>Payment confirmed<br>Receipt R-108</div>':'')+'</div><div class=script><small>0'+(chapter+1)+' / 0'+industries.length+'   ·   '+name+'</small><h2>'+h+'</h2><p>'+p+'</p><div class=cue>'+note+'</div>'+(chapter===6?demoLink:'')+'</div>'
+ // Reuse the registered bridge and corrected staff sign in the daylight film.
+ if(chapter===0&&daylight()){
+  const inset=document.getElementById('employeeCrossing').cloneNode(true)
+  inset.removeAttribute('id')
+  inset.querySelector('defs').remove()
+  inset.setAttribute('preserveAspectRatio','xMidYMid slice')
+  stage.querySelector('.isle').append(inset)
+ }
  Array.from(chapters.children).forEach((x,j)=>x.classList.toggle('current',j<=chapter))
  prevTime=performance.now();runClock()
 }
