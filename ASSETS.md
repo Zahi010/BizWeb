@@ -1,6 +1,6 @@
 # BizFlow ERP gallery
 
-Browser captures from https://bizflowerp.vercel.app/ using fictional demo records. Administrator unless marked Client Portal or Portal Access (signed out). Lossless WebP, 1920 × 1080 desktop and 430 × 932 mobile. Privacy masks cover sensitive fields.
+Browser captures from https://bizflowerp.vercel.app/ using fictional demo records. Administrator unless marked Client Portal or Portal Access (signed out). Lossless WebP, 1920 × 1080 desktop and 430 × 932 mobile. The screenshots show fictional demo data.
 
 ## Dashboard
 
@@ -63,3 +63,4 @@ Browser captures from https://bizflowerp.vercel.app/ using fictional demo record
 ## Portal Access
 
 - [Choose a demo role](gallery/access.webp) — Explore the live ERP as an administrator or see what a client sees.
+
