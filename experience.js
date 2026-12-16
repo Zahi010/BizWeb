@@ -305,8 +305,7 @@ function initGallery(){
  'M2 8l10-5 10 5zM5 11v6m7-6v6m7-6v6M2 21h20',
  'M3 4h18v16H3zM9 8a2 2 0 1 0 .01 0M6 16q3-5 6 0M15 10h3m-3 4h3',
  'M3 3v18h18M7 16v-5m6 5V6m6 10V3',
- 'M3 4h18v13H3zM12 17v4m-5 0h10M8 11l3 2 5-5',
- 'M14 3h7v18h-7M3 12h13m-5-5 5 5-5 5']
+ 'M3 4h18v13H3zM12 17v4m-5 0h10M8 11l3 2 5-5']
  // Rectangles use percentages of the original, uncropped capture.
  const regions={
  dashboard:[[67,20,22,11,'Revenue & expenses','Compare income with spending for the selected period.'],[25,33,42,33,'Financial trends','Compare the two curves to spot changes in costs and revenue.'],[68,33,21,33,'Application pipeline','See how active cases are distributed across stages.'],[25,68,31,30,'Upcoming milestones','Check which service deadlines are coming up.'],[57,68,32,30,'Team tasks','See the work still waiting for a team member.']],
@@ -321,10 +320,9 @@ function initGallery(){
  analysis:[[25,30,31,32,'Lead funnel','Compare the number of leads at each stage.'],[57,30,31,32,'Service mix','See which service categories account for the most activity.'],[25,64,31,34,'Receivables ageing','Identify overdue balances by age.']],
  overview:[[18,34,31,37,'Service progress','Customers can follow their active filings without calling for updates.'],[50,34,31,37,'Recent invoices','Clients can check billing alongside their applications.']],
  billing:[[53,29,28,20,'Payment references','Customers can submit a reference after paying separately.']],
- access:[[39,62,22,14,'Demo roles','Choose a role in the live demo to see its workspace.']]
  }
   
- const tones=['29,141,255','63,109,255','26,195,217','29,140,207','38,191,178','99,111,241','87,98,252','24,157,255','38,94,241']
+ const tones=['29,141,255','63,109,255','26,195,217','29,140,207','38,191,178','99,111,241','87,98,252','24,157,255']
  let group=0,index=0,ready=false,locked=null
  const list=()=>galleryItems[group][1],src=id=>'gallery/'+id+'.webp'
  function btn(parent,label,fn){
@@ -385,9 +383,9 @@ function initGallery(){
  regions.documents.push([25,34,41,20,'Customer records','Match each document with its category and customer.'])
  regions.employees[1]=[25,41,20,25,'Employee record','See role, department and active cases for one team member.']
  regions.analysis.push([57,64,31,34,'Team workload','Compare open assignments across the team.'])
- const offset=[0,-15,13,-12,0,14,-11,-8,0]
- const themes=['Everything important, in one place','From inquiry to follow-up','Know where every application stands','Every document, accounted for','From quotation to financial insight','The people behind every operation','From records to insights','Connected wherever you are','Experience BizFlow for yourself']
- const entrances=['scale(.89)','translateX(-7%)','translateY(7%)','rotate(-3deg) translateY(4%)','scale(.94) translateX(3%)','translateX(6%)','perspective(1000px) rotateX(9deg)','translateX(-3%) scale(.94)','scale(1.06)']
+ const offset=[0,-15,13,-12,0,14,-11,-8]
+ const themes=['Everything important, in one place','From inquiry to follow-up','Know where every application stands','Every document, accounted for','From quotation to financial insight','The people behind every operation','From records to insights','Connected wherever you are']
+ const entrances=['scale(.89)','translateX(-7%)','translateY(7%)','rotate(-3deg) translateY(4%)','scale(.94) translateX(3%)','translateX(6%)','perspective(1000px) rotateX(9deg)','translateX(-3%) scale(.94)']
  const narrow=matchMedia('(max-width:780px)')
  const layer=document.createElement('div')
  layer.className='pxStudio';space.append(layer)
@@ -523,7 +521,6 @@ function initGallery(){
    note.hidden=!r
    spots.forEach(([b,box],k)=>{
     b.setAttribute('aria-pressed',n===k)
-    b.textContent=n===k?'−':'+'
     box.classList.toggle('raised',n===k)
    })
    if(!r){explain(name,desc);return}
@@ -542,15 +539,15 @@ function initGallery(){
   ;(regions[id]||[]).forEach((r,n)=>{
    const [x,y,w,h,title]=r
    const box=document.createElement('div');box.className='pxLift'
-   box.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%'
+   const bounds='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%'
+   box.style.cssText=bounds
    crop(box,id,r);pins.append(box)
    const b=btn(pins,title,()=>{locked=locked===n?null:n;highlight(locked)})
-   b.style.left=x+w-2+'%';b.style.top=y+3+'%';b.textContent='+';b.setAttribute('aria-pressed','false')
+   // Use the real region bounds for touch and keyboard inspection.
+   b.className='pxRegion'
+   b.style.cssText=bounds
+   b.setAttribute('aria-pressed','false')
    box.onclick=()=>{locked=null;highlight(null)}
-   b.onpointerenter=e=>{if(e.pointerType==='mouse'&&locked===null)highlight(n)}
-   b.onpointerleave=()=>{if(locked===null)highlight(null)}
-   b.onfocus=()=>{if(locked===null&&b.matches(':focus-visible'))highlight(n)}
-   b.onblur=()=>{if(locked===null)highlight(null)}
    spots.push([b,box])
   })
   highlight(null);compose(id,spots)

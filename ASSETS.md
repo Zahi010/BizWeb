@@ -1,6 +1,6 @@
 # BizFlow ERP gallery
 
-Browser captures from https://bizflowerp.vercel.app/ using fictional demo records. Administrator unless marked Client Portal or Portal Access (signed out). Lossless WebP, 1920 × 1080 desktop and 430 × 932 mobile. The screenshots show fictional demo data.
+Browser captures from https://bizflowerp.vercel.app/ using fictional demo records. Administrator unless marked Client Portal. Lossless WebP, 1920 × 1080 desktop and 430 × 932 mobile. The screenshots show fictional demo data.
 
 ## Dashboard
 
@@ -59,8 +59,3 @@ Browser captures from https://bizflowerp.vercel.app/ using fictional demo record
 - [Receipts](gallery/receipts.webp) — Look up receipts for recorded payments.
 - [Mobile overview](gallery/mobile.webp) — Check the client dashboard on a phone.
 - [Mobile applications](gallery/mobilecases.webp) — Follow service requests on a smaller screen.
-
-## Portal Access
-
-- [Choose a demo role](gallery/access.webp) — Explore the live ERP as an administrator or see what a client sees.
-

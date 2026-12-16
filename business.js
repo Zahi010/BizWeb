@@ -210,16 +210,6 @@ const galleryItems=[
     "Follow service requests on a smaller screen."
    ]
   ]
- ],
- [
-  "Portal Access",
-  [
-   [
-    "access",
-    "Choose a demo role",
-    "Explore the live ERP as an administrator or see what a client sees."
-   ]
-  ]
  ]
 ];
 const modules=[
