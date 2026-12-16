@@ -370,18 +370,113 @@ function initGallery(){
    }
   })
   rail.hidden=!rail.childElementCount
-  show(0);if(!reduce.matches)stage.animate([{opacity:.2,transform:'translateY(14px) scale(.91)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'})
+  show(0);if(!reduce.matches)stage.getAnimations().forEach(a=>a.cancel());if(!reduce.matches)stage.animate([{opacity:.18,transform:entrances[group]},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'})
  }
- // Supporting windows: horizontal offset, vertical offset, scale, yaw, roll.
- const placements=[
- [[-34,0,.54,26,-4],[34,0,.54,-26,4]],
- [[-35,-13,.48,23,-7],[35,-17,.45,-23,6],[-34,21,.43,21,-3],[35,20,.42,-20,4]],
- [[34,-18,.48,-26,0],[34,18,.48,-26,0],[-35,0,.48,26,0]],
- [[34,2,.59,-17,9]],
- [[-35,-17,.43,21,-3],[-35,17,.43,21,-3],[35,-17,.43,-21,3],[35,17,.43,-21,3]],
- [[-34,0,.62,24,-2]],
- [[34,-2,.57,-28,0]],
- [[35,4,.82,-13,3],[-33,0,.54,20,-4]],[]]
+ // Each cut is an immutable source rectangle in screenshot percentages.
+ // Position and size on the studio floor are independent of the source crop.
+ Object.assign(regions,{
+  leads:[[62,26,9,49,'Lead stages','See which conversations need a next step.']],
+  customers:[[25,25,39,9,'Customer directory','Keep the company and its primary contact together.']],
+  follow:[[25,25,20,18,'Follow-up','Check the next conversation and who owns it.']],
+  payments:[[73,22,16,36,'Recorded payments','Review amounts and payment dates against invoices.']],
+  profit:[[25,33,63,12,'Financial summary','Compare income, expenses and net results for the selected year.']],
+  receipts:[[18,13,64,7,'Receipt history','Find the receipt for a recorded payment.']]
+ })
+ regions.documents.push([25,34,41,20,'Customer records','Match each document with its category and customer.'])
+ regions.employees[1]=[25,41,20,25,'Employee record','See role, department and active cases for one team member.']
+ regions.analysis.push([57,64,31,34,'Team workload','Compare open assignments across the team.'])
+ const offset=[0,-15,13,-12,0,14,-11,-8,0]
+ const themes=['Everything important, in one place','From inquiry to follow-up','Know where every application stands','Every document, accounted for','From quotation to financial insight','The people behind every operation','From records to insights','Connected wherever you are','Experience BizFlow for yourself']
+ const entrances=['scale(.89)','translateX(-7%)','translateY(7%)','rotate(-3deg) translateY(4%)','scale(.94) translateX(3%)','translateX(6%)','perspective(1000px) rotateX(9deg)','translateX(-3%) scale(.94)','scale(1.06)']
+ const narrow=matchMedia('(max-width:780px)')
+ const layer=document.createElement('div')
+ layer.className='pxStudio';space.append(layer)
+ function crop(el,key,[x,y,w,h]){
+  el.style.backgroundImage='url('+src(key)+')'
+  el.style.backgroundSize=10000/w+'% '+10000/h+'%'
+  el.style.backgroundPosition=100*x/(100-w)+'% '+100*y/(100-h)+'%'
+  el.style.aspectRatio=w*16+'/'+h*9
+ }
+ function compose(id,spots){
+  layer.replaceChildren()
+  if(narrow.matches||group>6)return
+  let delay=0
+  function cut(key,rect,label,x,y,width,turn=0,tilt=0,yaw=0){
+   const target=list().findIndex(([k])=>k===key)
+   const region=typeof rect==='number'?regions[key][rect]:rect
+   const local=key===id&&typeof rect==='number'
+   const el=btn(layer,label,()=>{
+    if(local){spots[rect][0].click();spots[rect][0].focus({preventScroll:true})}
+    else if(target!==index)show(target,true)
+    else expand.click()
+   })
+   el.className='pxCut'
+   el.style.cssText='left:'+x+'%;top:'+y+'%;width:'+width+'%;--turn:'+turn+'deg;--tilt:'+tilt+'deg;--yaw:'+yaw+'deg'
+   el.innerHTML='<span>'+label+'</span><i></i>'
+   crop(el.lastChild,key,region)
+   if(!reduce.matches&&matchMedia('(pointer:fine)').matches){
+    const [a,b,w,h]=region
+    const dx=(50+offset[group]+.62*(a+w/2-50)-x)
+    const dy=(50+.62*(b+h/2-50)-y)*.34875
+    el.animate([{translate:dx+'cqw '+dy+'cqw',scale:Math.min(1,.62*w/width),opacity:0},{translate:'0 0',scale:1,opacity:1}],{delay:delay++*62,duration:530,fill:'backwards',easing:'cubic-bezier(.22,.74,.19,1)'})
+   }
+  }
+  function words(labels,cls){
+   const ol=document.createElement('ol');ol.className='pxSteps '+cls
+   labels.forEach((text,k)=>{
+    const li=document.createElement('li')
+    if(cls==='billingPath'){
+     const b=btn(li,text,()=>show(k,true))
+     b.textContent=text;b.setAttribute('aria-pressed',index===k)
+    }else li.textContent=text
+    ol.append(li)
+   })
+   layer.append(ol)
+  }
+  function paths(d){
+   layer.insertAdjacentHTML('afterbegin','<svg class="pxLine" viewBox="0 0 1000 349" aria-hidden="true"><path pathLength="1" d="'+d+'"/></svg>')
+  }
+  switch(group){
+   case 0:
+    paths('M138 95 H190 M836 89 H810 M852 253 H810')
+    cut('dashboard',1,'Financial trends',10,42,23,-4,0,14)
+    cut('dashboard',2,'Pipeline',90,31,17,4,0,-14)
+    cut('dashboard',0,'Revenue & expenses',87,80,24,2,0,-10)
+    break
+   case 1:
+    words(['Inquiry','Lead','Customer','Follow-up'],'crmPath')
+    cut('leads',[25,25,45,19],'Lead status',74,24,21,-4,0,12)
+    cut('customers',0,'Customer record',82,50,27,0)
+    cut('follow',0,'Follow-up',90,78,17,3,0,-9)
+    break
+   case 2:
+    words(['New','Documents Pending','Under Review','Processing','Waiting for Approval','Completed'],'casePath')
+    paths('M205 160 H280 Q299 160 299 179 V205 H320')
+    break
+   case 3:
+    cut('documents',[25,34,55,20],'Document index',78,28,27,-9,18,-14)
+    cut('documents',1,'Customer files',81,50,30,-3,18,-12)
+    cut('documents',[50,34,31,17],'Verification & expiry',84,73,28,4,14,-8)
+    break
+   case 4:
+    paths('M893 39 V309 M802 175 H875 M114 64 V284 M114 175 H199')
+    words(['Quotation','Invoice','Recorded payment'],'billingPath')
+    cut('expenses',[25,24,55,27],'Expenses',10,25,19,-4,0,13)
+    cut('profit',0,'Profit & loss',10,75,20,3,0,13)
+    break
+   case 5:
+    cut('employees',1,'Directory',10,32,17,-6,0,10)
+    cut('employees',[46,41,20,25],'Roles',23,37,17,5,0,-9)
+    cut('tasks',0,'Team assignments',17,78,30,0)
+    break
+   case 6:
+    paths('M700 64 H820 V293 M700 200 H888')
+    cut('analysis',1,'Service mix',78,26,21,-4,14,-18)
+    cut('analysis',0,'Lead funnel',90,49,22,4,8,-12)
+    cut('analysis',2,'Receivables ageing',78,78,21,-3,10,-16)
+    break
+  }
+ }
  function show(j,refocus=false){
   index=j;locked=null
   const [id,name,desc]=list()[j],phone=id.startsWith('mobile')
@@ -393,9 +488,10 @@ function initGallery(){
   root.classList.toggle('phoneFront',phone)
   Array.from(stage.children).forEach((win,k)=>{
    const active=k===j,slot=order.indexOf(k)
-   let p=active?[group===3||group===6?-5:group===5?5:group===7?(phone?24:-7):0,0,1,0,0]:placements[group][slot]
-   if(phone&&slot===0)p=[-10,0,.87,8,-1]
-   if(group===7&&slot===1&&phone)p=null
+   const shift=phone?24:offset[group]
+   root.style.setProperty('--studioX',shift+'cqw')
+   let p=active?[shift,0,1,0,0]:null
+   if(group===7&&slot===0)p=phone?[-11,0,.9,8,-1]:[34,0,.96,-9,2]
    win.inert=!p;win.tabIndex=active?0:-1
    win.classList.toggle('front',active);win.classList.toggle('away',!p)
    win.setAttribute('aria-label',active?'Expand '+name:list()[k][1])
@@ -406,37 +502,58 @@ function initGallery(){
    if(active&&refocus)win.focus({preventScroll:true})
   })
   mark(rail,j)
+  root.querySelector('.pxHead p').textContent=themes[group]
   function explain(title,body){copy.innerHTML='<strong>'+title+'</strong><span>'+body+'</span>'}
   explain(name,desc);pins.replaceChildren()
   const spots=[]
-  // The analysis view lifts the actual bar chart from the left half of the report.
-  // Reuse the same highlight interaction as the corresponding pin.
-  space.querySelectorAll('.pxDetail').forEach(el=>el.remove())
+  const note=document.createElement('aside')
+  note.className='pxNote'
+  const dismiss=btn(note,'Return to full interface',()=>{
+   const origin=locked
+   locked=null
+   if(origin!==null)spots[origin][0].focus({preventScroll:true})
+   highlight(null)
+  })
+  dismiss.textContent='×'
+  const message=document.createElement('div');note.append(message);pins.append(note)
   function highlight(n){
-   spots.forEach(([b,box],k)=>{b.setAttribute('aria-pressed',n===k);box.hidden=n!==k})
    const r=(regions[id]||[])[n]
-   if(r)explain(r[4],r[5]);else explain(name,desc)
+   space.classList.toggle('inspecting',!!r)
+   space.classList.toggle('pinned',locked!==null)
+   note.hidden=!r
+   spots.forEach(([b,box],k)=>{
+    b.setAttribute('aria-pressed',n===k)
+    b.textContent=n===k?'−':'+'
+    box.classList.toggle('raised',n===k)
+   })
+   if(!r){explain(name,desc);return}
+   const [x,y,w,h,title,body]=r
+   const mobile=narrow.matches
+   const scale=Math.min(mobile?2.5:1.85,(mobile?92:72)/w,84/h)
+   const cx=x+w/2,cy=y+h/2
+   const clamp=(v,radius)=>Math.max(radius+3,Math.min(97-radius,v))
+   const box=spots[n][1]
+   box.style.transform='translate('+((clamp(cx,w*scale/2)-cx)*100/w)+'%,'+((clamp(cy,h*scale/2)-cy)*100/h)+'%) scale('+scale+')'
+   note.classList.toggle('onLeft',group===2||group===5||(!offset[group]&&cx>50))
+   message.innerHTML='<strong>'+title+'</strong>'+body
+   if(mobile)explain(title,body)
+   else explain(name,desc)
   }
-  ;(regions[id]||[]).forEach(([x,y,w,h,title],n)=>{
-   const box=document.createElement('div');box.className='pxLens';box.hidden=true
-   box.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;background-image:url('+src(id)+');background-size:'+10000/w+'% '+10000/h+'%;background-position:'+100*x/(100-w)+'% '+100*y/(100-h)+'%'
-   pins.append(box)
+  ;(regions[id]||[]).forEach((r,n)=>{
+   const [x,y,w,h,title]=r
+   const box=document.createElement('div');box.className='pxLift'
+   box.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%'
+   crop(box,id,r);pins.append(box)
    const b=btn(pins,title,()=>{locked=locked===n?null:n;highlight(locked)})
    b.style.left=x+w-2+'%';b.style.top=y+3+'%';b.textContent='+';b.setAttribute('aria-pressed','false')
-   b.onpointerenter=e=>{if(e.pointerType==='mouse')highlight(n)}
-   b.onpointerleave=()=>highlight(locked)
-   b.onfocus=()=>highlight(n);b.onblur=()=>highlight(locked)
+   box.onclick=()=>{locked=null;highlight(null)}
+   b.onpointerenter=e=>{if(e.pointerType==='mouse'&&locked===null)highlight(n)}
+   b.onpointerleave=()=>{if(locked===null)highlight(null)}
+   b.onfocus=()=>{if(locked===null&&b.matches(':focus-visible'))highlight(n)}
+   b.onblur=()=>{if(locked===null)highlight(null)}
    spots.push([b,box])
   })
-  const cut={dashboard:[1,25,34,42,32],analysis:[0,25,31,31,31],employees:[0,25,20,62,12]}[id]
-  if(cut){
-   const [n,x,y,w,h]=cut
-   const detail=btn(space,regions[id][n][4],()=>spots[n][0].click())
-   detail.className='pxDetail'
-   detail.innerHTML='<span>'+regions[id][n][4]+' →</span><i></i>'
-   detail.lastChild.style.cssText='aspect-ratio:'+w*16+'/'+h*9+';background-image:url('+src(id)+');background-size:'+10000/w+'% '+10000/h+'%;background-position:'+100*x/(100-w)+'% '+100*y/(100-h)+'%'
-   detail.onpointerenter=()=>highlight(n);detail.onpointerleave=()=>highlight(locked)
-  }
+  highlight(null);compose(id,spots)
   if(light.open)inspect()
  }
  function fit(){light.classList.remove('zoom');zoom.textContent='Zoom in';light.querySelector('div').scrollTo(0,0)}
@@ -455,14 +572,15 @@ function initGallery(){
  light.onclose=()=>{fit();expand.focus({preventScroll:true})}
  expand.onclick=()=>{if(!ready)start();inspect();light.showModal();close.focus()}
  root.onkeydown=e=>{
-  if(e.key==='Escape'&&!light.open){show(index);expand.focus({preventScroll:true})}
+  if(e.key==='Escape'&&!light.open&&space.classList.contains('inspecting')){show(index);expand.focus({preventScroll:true})}
   if((light.open&&!light.classList.contains('zoom')||space.contains(e.target))&&['ArrowLeft','ArrowRight'].includes(e.key)){
    e.preventDefault();step(e.key==='ArrowRight'?1:-1);if(!light.open)stage.children[index].focus({preventScroll:true})
   }
  }
+ narrow.addEventListener('change',()=>{if(ready)show(index)})
  function start(){if(!ready){ready=true;select(0)}}
  space.onpointermove=e=>{
-  if(reduce.matches||e.pointerType!=='mouse'||innerWidth<781)return
+  if(reduce.matches||navigator.hardwareConcurrency<=2||e.pointerType!=='mouse'||innerWidth<781)return
   const r=space.getBoundingClientRect()
   space.style.setProperty('--drift',((e.clientX-r.left)/r.width-.5)*14+'px')
  }
