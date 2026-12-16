@@ -294,73 +294,183 @@ Array.from(rail.children).forEach((btn,i)=>{
  }
 })
 function initGallery(){
- const nav=$('#picker'),panel=$('#screen'),pages=document.createElement('div'),light=document.createElement('dialog')
- pages.className='capturePages'
- $('#gallery aside a').before(pages)
- $('#subject').setAttribute('aria-live','polite')
- panel.innerHTML='<button id="expandERP"><img loading="lazy">Expand screenshot ↗︎</button>'
- light.id='galleryLight'
- light.setAttribute('aria-label','ERP screenshot viewer')
- light.innerHTML='<div tabindex="0"><img></div><footer><span aria-live="polite"></span><button aria-label="Previous screenshot">←</button><button aria-label="Next screenshot">→</button><button>Zoom in</button><button>Close ×</button></footer>'
- document.body.append(light)
- const [prev,next,zoom,close]=light.querySelectorAll('button')
- let group=0,pos=0
- function reset(){
-  light.classList.remove('large')
-  light.firstChild.scrollTo(0,0)
-  zoom.textContent='Zoom in'
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)'),root=$('#gallery'),find=s=>root.querySelector(s)
+ const dock=find('.pxDock'),rail=find('.pxRail'),space=find('.pxSpace'),stage=find('.pxWindows'),pins=find('.pxPins'),copy=find('.pxCopy'),light=find('dialog'),expand=find('.pxExpand')
+ const [back,next,zoom,close]=light.querySelectorAll('button')
+ const icons=[
+ 'M3 3h7v10H3z M14 3h7v6h-7z M3 17h7v4H3z M14 13h7v8h-7z',
+ 'M10 4a4 4 0 1 0 .01 0M3 21v-2q0-5 7-5t7 5v2M17 5q6 3 0 6M19 15q3 1 3 5',
+ 'M8 5H4v16h16V5h-4M8 3h8v5H8zM8 14l3 3 5-6',
+ 'M2 6V4h8l3 3h9v13H2zM2 10h20',
+ 'M2 8l10-5 10 5zM5 11v6m7-6v6m7-6v6M2 21h20',
+ 'M3 4h18v16H3zM9 8a2 2 0 1 0 .01 0M6 16q3-5 6 0M15 10h3m-3 4h3',
+ 'M3 3v18h18M7 16v-5m6 5V6m6 10V3',
+ 'M3 4h18v13H3zM12 17v4m-5 0h10M8 11l3 2 5-5',
+ 'M14 3h7v18h-7M3 12h13m-5-5 5 5-5 5']
+ // Rectangles use percentages of the original, uncropped capture.
+ const regions={
+ dashboard:[[67,20,22,11,'Revenue & expenses','Compare income with spending for the selected period.'],[25,33,42,33,'Financial trends','Compare the two curves to spot changes in costs and revenue.'],[68,33,21,33,'Application pipeline','See how active cases are distributed across stages.'],[25,68,31,30,'Upcoming milestones','Check which service deadlines are coming up.'],[57,68,32,30,'Team tasks','See the work still waiting for a team member.']],
+ kanban:[[48,26,16,43,'Lead status','See which opportunities have reached the proposal stage.']],
+ services:[[62,27,17,57,'Case ownership','Check the current stage and consultant for each application.']],
+ milestones:[[31,47,38,31,'Milestone history','Trace changes to the case and see who recorded each update.']],
+ documents:[[66,34,14,43,'Verification & expiry','Identify documents that need review or renewal.']],
+ quotes:[[69,19,19,36,'Quotation status','Check which proposals have been accepted before invoicing.']],
+ invoices:[[64,24,16,56,'Balances due','See which invoices still need a payment record.']],
+ employees:[[25,19,63,13,'Role permissions','See how responsibilities differ across roles.'],[25,41,41,25,'Assigned work','Compare active cases across the team.']],
+ tasks:[[25,56,62,39,'Team assignments','Check ownership, priority and target dates together.']],
+ analysis:[[25,30,31,32,'Lead funnel','Compare the number of leads at each stage.'],[57,30,31,32,'Service mix','See which service categories account for the most activity.'],[25,64,31,34,'Receivables ageing','Identify overdue balances by age.']],
+ overview:[[18,34,31,37,'Service progress','Customers can follow their active filings without calling for updates.'],[50,34,31,37,'Recent invoices','Clients can check billing alongside their applications.']],
+ billing:[[53,29,28,20,'Payment references','Customers can submit a reference after paying separately.']],
+ access:[[39,62,22,14,'Demo roles','Choose a role in the live demo to see its workspace.']]
  }
- function render(){
-  const [name,list]=galleryItems[group], [id,title,copy]=list[pos]
-  const count=(pos+1)+' / '+list.length
-  $('#caption').textContent=name+' · '+count
-  $('#subject').textContent=title
-  $('#galleryText').textContent=copy
-  for(const img of [panel.querySelector('img'),light.querySelector('img')]){
-   if(img.parentElement===light.firstChild&&!light.open)continue
-   img.alt=name+' — '+title+' (BizFlow demo)'
-   img.src='gallery/'+id+'.webp'
+  
+ const tones=['29,141,255','63,109,255','26,195,217','29,140,207','38,191,178','99,111,241','87,98,252','24,157,255','38,94,241']
+ let group=0,index=0,ready=false,locked=null
+ const list=()=>galleryItems[group][1],src=id=>'gallery/'+id+'.webp'
+ function btn(parent,label,fn){
+  const el=document.createElement('button')
+  el.type='button';el.setAttribute('aria-label',label);el.onclick=fn;parent.append(el);return el
+ }
+ function mark(parent,n){
+  Array.from(parent.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===n))
+  const b=parent.children[n]
+  if(b&&parent.scrollWidth>parent.clientWidth)parent.scrollLeft=b.offsetLeft-(parent.clientWidth-b.offsetWidth)/2
+ }
+ function arrows(parent,move){
+  parent.onkeydown=e=>{
+   if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return
+   e.preventDefault()
+   const n=parent.children.length,i=Array.from(parent.children).indexOf(e.target)
+   const j=e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowRight'?1:-1)+n)%n
+   move(j);parent.children[j].focus({preventScroll:true})
   }
-  light.querySelector('span').textContent=title+' · '+count
-  prev.hidden=next.hidden=list.length===1
-  Array.from(pages.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===pos))
-  reset()
  }
- function select(i){
-  group=i;pos=0
-  Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
-  pages.replaceChildren()
-  const list=galleryItems[i][1]
-  if(list.length>1)list.forEach(([,label],j)=>{
-   const b=document.createElement('button')
-   b.textContent=j+1;b.title=label;b.setAttribute('aria-label',label)
-   b.onclick=()=>{pos=j;render()}
-   pages.append(b)
-  })
-  render()
- }
- function step(d){
-  const n=galleryItems[group][1].length
-  pos=(pos+d+n)%n;render()
- }
- galleryItems.forEach(([label],j)=>{
-  const b=document.createElement('button')
-  b.textContent=label;b.onclick=()=>select(j);nav.append(b)
+ galleryItems.forEach(([name],i)=>{
+  btn(dock,name,()=>select(i)).innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+name
  })
- for(const target of [nav,pages,light,panel])target.onkeydown=e=>{
-  if(light.classList.contains('large')&&light.open)return
-  const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0
-  if(!d)return
-  e.preventDefault()
-  if(target===nav){select((group+d+galleryItems.length)%galleryItems.length);nav.children[group].focus()}
-  else{step(d);if(target===pages)pages.children[pos].focus()}
+ arrows(dock,select);arrows(rail,show)
+ function select(i){
+  if(!ready)ready=true
+  group=i;mark(dock,i);root.dataset.module=i;root.style.setProperty('--rgb',tones[i])
+  const old=stage.querySelector('.front')
+  space.querySelectorAll('.leaving').forEach(el=>el.remove())
+  if(old&&!reduce.matches){
+   const ghost=old.cloneNode(true);ghost.inert=true;ghost.classList.remove('front');ghost.classList.add('leaving');space.append(ghost)
+   setTimeout(()=>ghost.remove(),420)
+  }
+  stage.replaceChildren();rail.replaceChildren()
+  list().forEach(([id,label],j)=>{
+   const win=btn(stage,label,()=>j===index?expand.click():show(j,true))
+   win.className='pxWin'+(id.startsWith('mobile')?' phone':'')
+   win.innerHTML='<img alt="" draggable="false"><span>'+label+'</span>'
+   win.firstChild.src=src(id)
+   if(list().length>1){
+    const tile=btn(rail,label,()=>show(j))
+    tile.innerHTML='<img alt="" src="'+src(id)+'"><span>'+label+'</span>'
+   }
+  })
+  rail.hidden=!rail.childElementCount
+  show(0);if(!reduce.matches)stage.animate([{opacity:.2,transform:'translateY(14px) scale(.91)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'})
  }
- $('#expandERP').onclick=()=>{light.showModal();render()}
- prev.onclick=()=>step(-1);next.onclick=()=>step(1)
+ // Supporting windows: horizontal offset, vertical offset, scale, yaw, roll.
+ const placements=[
+ [[-34,0,.54,26,-4],[34,0,.54,-26,4]],
+ [[-35,-13,.48,23,-7],[35,-17,.45,-23,6],[-34,21,.43,21,-3],[35,20,.42,-20,4]],
+ [[34,-18,.48,-26,0],[34,18,.48,-26,0],[-35,0,.48,26,0]],
+ [[34,2,.59,-17,9]],
+ [[-35,-17,.43,21,-3],[-35,17,.43,21,-3],[35,-17,.43,-21,3],[35,17,.43,-21,3]],
+ [[-34,0,.62,24,-2]],
+ [[34,-2,.57,-28,0]],
+ [[35,4,.82,-13,3],[-33,0,.54,20,-4]],[]]
+ function show(j,refocus=false){
+  index=j;locked=null
+  const [id,name,desc]=list()[j],phone=id.startsWith('mobile')
+  const order=list().map((_,k)=>k).filter(k=>k!==j)
+  if(group===7){
+   const partner=phone?(j===9?1:0):([1,2].includes(j)?9:8)
+   order.splice(order.indexOf(partner),1);order.unshift(partner)
+  }
+  root.classList.toggle('phoneFront',phone)
+  Array.from(stage.children).forEach((win,k)=>{
+   const active=k===j,slot=order.indexOf(k)
+   let p=active?[group===3||group===6?-5:group===5?5:group===7?(phone?24:-7):0,0,1,0,0]:placements[group][slot]
+   if(phone&&slot===0)p=[-10,0,.87,8,-1]
+   if(group===7&&slot===1&&phone)p=null
+   win.inert=!p;win.tabIndex=active?0:-1
+   win.classList.toggle('front',active);win.classList.toggle('away',!p)
+   win.setAttribute('aria-label',active?'Expand '+name:list()[k][1])
+   const [x,y,s,ry,rz]=p||[0,0,.55,0,0]
+   win.style.transform='translate(-50%,-50%) translate3d('+x+'cqw,'+y*.34+'cqw,0) rotateY('+ry+'deg) rotateZ('+rz+'deg) scale('+s+')'
+   win.style.zIndex=active?8:2+slot
+   win.classList.toggle('port',x<0)
+   if(active&&refocus)win.focus({preventScroll:true})
+  })
+  mark(rail,j)
+  function explain(title,body){copy.innerHTML='<strong>'+title+'</strong><span>'+body+'</span>'}
+  explain(name,desc);pins.replaceChildren()
+  const spots=[]
+  // The analysis view lifts the actual bar chart from the left half of the report.
+  // Reuse the same highlight interaction as the corresponding pin.
+  space.querySelectorAll('.pxDetail').forEach(el=>el.remove())
+  function highlight(n){
+   spots.forEach(([b,box],k)=>{b.setAttribute('aria-pressed',n===k);box.hidden=n!==k})
+   const r=(regions[id]||[])[n]
+   if(r)explain(r[4],r[5]);else explain(name,desc)
+  }
+  ;(regions[id]||[]).forEach(([x,y,w,h,title],n)=>{
+   const box=document.createElement('div');box.className='pxLens';box.hidden=true
+   box.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;background-image:url('+src(id)+');background-size:'+10000/w+'% '+10000/h+'%;background-position:'+100*x/(100-w)+'% '+100*y/(100-h)+'%'
+   pins.append(box)
+   const b=btn(pins,title,()=>{locked=locked===n?null:n;highlight(locked)})
+   b.style.left=x+w-2+'%';b.style.top=y+3+'%';b.textContent='+';b.setAttribute('aria-pressed','false')
+   b.onpointerenter=e=>{if(e.pointerType==='mouse')highlight(n)}
+   b.onpointerleave=()=>highlight(locked)
+   b.onfocus=()=>highlight(n);b.onblur=()=>highlight(locked)
+   spots.push([b,box])
+  })
+  const cut={dashboard:[1,25,34,42,32],analysis:[0,25,31,31,31],employees:[0,25,20,62,12]}[id]
+  if(cut){
+   const [n,x,y,w,h]=cut
+   const detail=btn(space,regions[id][n][4],()=>spots[n][0].click())
+   detail.className='pxDetail'
+   detail.innerHTML='<span>'+regions[id][n][4]+' →</span><i></i>'
+   detail.lastChild.style.cssText='aspect-ratio:'+w*16+'/'+h*9+';background-image:url('+src(id)+');background-size:'+10000/w+'% '+10000/h+'%;background-position:'+100*x/(100-w)+'% '+100*y/(100-h)+'%'
+   detail.onpointerenter=()=>highlight(n);detail.onpointerleave=()=>highlight(locked)
+  }
+  if(light.open)inspect()
+ }
+ function fit(){light.classList.remove('zoom');zoom.textContent='Zoom in';light.querySelector('div').scrollTo(0,0)}
+ function inspect(){
+  fit()
+  const [id,title]=list()[index],img=light.querySelector('img'),n=list().length
+  img.src=src(id);img.alt=galleryItems[group][0]+' — '+title
+  light.querySelector('strong').textContent=title
+  back.hidden=next.hidden=n===1
+  back.textContent='← '+list()[(index+n-1)%n][1];next.textContent=list()[(index+1)%n][1]+' →'
+ }
+ function step(d){show((index+list().length+d)%list().length)}
+ back.onclick=()=>step(-1);next.onclick=()=>step(1)
+ zoom.onclick=()=>{if(light.classList.contains('zoom'))fit();else{light.classList.add('zoom');zoom.textContent='Fit';light.querySelector('div').focus()}}
  close.onclick=()=>light.close()
- zoom.onclick=()=>{zoom.textContent=light.classList.toggle('large')?'Fit':'Zoom in'}
- light.onclose=reset
- select(0)
+ light.onclose=()=>{fit();expand.focus({preventScroll:true})}
+ expand.onclick=()=>{if(!ready)start();inspect();light.showModal();close.focus()}
+ root.onkeydown=e=>{
+  if(e.key==='Escape'&&!light.open){show(index);expand.focus({preventScroll:true})}
+  if((light.open&&!light.classList.contains('zoom')||space.contains(e.target))&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();step(e.key==='ArrowRight'?1:-1);if(!light.open)stage.children[index].focus({preventScroll:true})
+  }
+ }
+ function start(){if(!ready){ready=true;select(0)}}
+ space.onpointermove=e=>{
+  if(reduce.matches||e.pointerType!=='mouse'||innerWidth<781)return
+  const r=space.getBoundingClientRect()
+  space.style.setProperty('--drift',((e.clientX-r.left)/r.width-.5)*14+'px')
+ }
+ space.onpointerleave=()=>space.style.setProperty('--drift','0px')
+ if('IntersectionObserver' in window){
+  const obs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){start();obs.disconnect()}},{rootMargin:'250px'})
+  obs.observe(root)
+ }else start()
 }
 initGallery()
 function modal(h){toggleMenu(false);box.innerHTML=button('Close ×','box.close()','close')+h;if(!box.open)box.showModal()}
