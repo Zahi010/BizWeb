@@ -562,3 +562,13 @@ a.blue{border-radius:10px}#narrative .sample{background:#081a30ee}#narrative p{t
 #gallery .personalDemo{margin:10px auto 0;color:var(--cyan)}
 .storyline .personalDemo{margin-top:6px;color:#095781}
 .personalDemo:hover{text-decoration-thickness:2px}
+
+/* Industries only. Keep one undistorted tile of the 3 × 3 image sheet in view. */
+#editorial .spread{position:relative}
+#editorial .field{background:none;position:relative;overflow:hidden;container-type:size}
+#editorial .field>div{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max(100cqw,177.684cqh);aspect-ratio:1672/941;background-image:url(fields.webp);background-size:300% 300%}
+#editorial .storyline{padding-block:var(--inset)}
+#editorial .storyline>div:first-child{min-height:var(--row0)}
+#editorial .storyline h3{min-height:var(--row1);margin-block:var(--gap)}
+#editorial .storyline>div:nth-child(3){min-height:var(--row2)}
+#editorial .storyline p{min-height:var(--row3);margin-block:var(--gap) calc(10px + var(--gap))}

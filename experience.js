@@ -607,13 +607,44 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)})
 const sprite=k=>'background-position:'+k%3*50+'% '+Math.floor(k/3)*50+'%'
 let active=0
 sectors.innerHTML=industries.map(([title,tile],k)=>'<button aria-label="'+title+'" onclick="sectorAt('+k+')"><i style="'+sprite(tile)+'"></i></button>').join('')
+function industryCopy(i){
+ const [name,,tag,challenge,description]=industries[i]
+ return '<div><small>0'+(i+1)+' / 0'+industries.length+'   ·   '+tag+'</small></div><h3>'+name+'</h3><div><b>'+challenge+'</b></div><p>'+description+'</p>'+demoLink+'<button class=personalDemo onclick="contact()">Request a Personalized Demo</button>'
+}
 function sectorAt(k){
  active=(k+industries.length)%industries.length
- const [name,tile,tag,challenge,description]=industries[active]
- editorial.innerHTML='<div class=spread><div class=field style="'+sprite(tile)+'"></div><div class=storyline><small>0'+(active+1)+' / 0'+industries.length+'   ·   '+tag+'</small><h3>'+name+'</h3><b>'+challenge+'</b><p>'+description+'</p>'+demoLink+'<button class=personalDemo onclick="contact()">Request a Personalized Demo</button></div></div>'
+ editorial.innerHTML='<div class=spread><div class=field><div style="'+sprite(industries[active][1])+'"></div></div><div class=storyline>'+industryCopy(active)+'</div></div>'
  Array.from(sectors.children).forEach((el,j)=>el.setAttribute('aria-pressed',active===j))
 }
 sectorAt(0)
+// Measure with the original spacing only when the available width or font changes.
+// Share row heights across slides and absorb wrapping in the vertical whitespace.
+function fitIndustries(){
+ const width=editorial.querySelector('.storyline').getBoundingClientRect().width
+ if(!width)return
+ const probe=document.createElement('div')
+ probe.inert=true
+ probe.style.cssText='position:absolute;visibility:hidden;overflow:hidden;height:0;width:'+width+'px'
+ probe.innerHTML=industries.map((_,i)=>'<div class="storyline sample">'+industryCopy(i)+'</div>').join('')
+ industry.append(probe)
+ const rows=Array.from(probe.children,story=>Array.from(story.children,el=>el.getBoundingClientRect().height))
+ const heights=rows[0].map((h,i)=>Math.max(...rows.map(row=>row[i])))
+ const extra=heights.reduce((sum,h,i)=>sum+h-rows[0][i],0)
+ const pad=parseFloat(getComputedStyle(probe.firstChild).paddingTop)
+ probe.remove()
+ const saved=Math.min(32,extra*.65)
+ heights.slice(0,4).forEach((h,i)=>editorial.style.setProperty('--row'+i,h+'px'))
+ editorial.style.setProperty('--inset',Math.max(10,pad-(extra-saved)/2)+'px')
+ editorial.style.setProperty('--gap',14-saved/4+'px')
+}
+fitIndustries()
+let industryWidth
+new ResizeObserver(([entry])=>{
+ if(industryWidth===entry.contentRect.width)return
+ industryWidth=entry.contentRect.width
+ fitIndustries()
+}).observe(editorial)
+document.fonts.ready.then(fitIndustries)
 const months=['Apr','May','Jun','Jul','Aug','Sep'],rev=[9,13,12,16,15,18],cost=[4,6,4,5,7,3],due=[2,3,6,4,1,0]
 graph.innerHTML=rev.map((v,j)=>'<button aria-label="'+months[j]+' financial summary" onclick="financeAt('+j+')"><b>'+v+'</b><i style="height:'+v*8+'px"></i><i style="height:'+cost[j]*8+'px"></i><span>'+months[j]+'</span></button>').join('')
 function financeAt(k){
