@@ -1,222 +1,132 @@
 // Marketing content and external destinations. No ERP session or customer data.
 const config={login:'https://bizflowerp.vercel.app/',demo:'https://bizflowerp.vercel.app/',contactEmail:''}
 const galleryItems=[
- [
-  "Dashboard",
   [
-   [
-    "dashboard",
-    "Business overview",
-    "Compare revenue with expenses and see where applications stand."
-   ],
-   [
-    "activity",
-    "Recent activity",
-    "Review milestones, pending work and recent payments together."
-   ],
-   [
-    "search",
-    "Global search",
-    "Find a customer by name without leaving your current page."
-   ],
-   [
-    "notifications",
-    "Notifications",
-    "Catch new assignments and payment references awaiting attention."
-   ]
-  ]
- ],
- [
-  "CRM",
+    "Dashboard",
+    [
+      [
+        "dashboard",
+        "Business overview",
+        "See what clients owe and which cases need attention."
+      ]
+    ]
+  ],
   [
-   [
-    "kanban",
-    "Lead pipeline",
-    "Follow an inquiry across the stages of the sales pipeline."
-   ],
-   [
-    "leads",
-    "Lead list",
-    "Scan the table to compare open opportunities and their owners."
-   ],
-   [
-    "customers",
-    "Customer records",
-    "Find the customer behind a service request."
-   ],
-   [
-    "follow",
-    "Follow-ups",
-    "Check which conversations need a response."
-   ],
-   [
-    "portalcontrol",
-    "Portal access control",
-    "Review a customer’s portal access and where an administrator can revoke it."
-   ]
-  ]
- ],
- [
-  "Services",
+    "CRM",
+    [
+      [
+        "kanban",
+        "Lead pipeline",
+        "Spot stalled inquiries before the next follow-up."
+      ],
+      [
+        "customers",
+        "Customers",
+        "Find the right contact before you call."
+      ],
+      [
+        "portalcontrol",
+        "Client profile",
+        "Review a client’s applications and invoices together."
+      ]
+    ]
+  ],
   [
-   [
-    "services",
-    "Applications",
-    "Compare priorities and see who is handling each application."
-   ],
-   [
-    "milestones",
-    "Case history",
-    "Trace status changes and check the files attached to a case."
-   ],
-   [
-    "details",
-    "Assignment details",
-    "See how the case manager, target date and fees are recorded."
-   ],
-   [
-    "categories",
-    "Service catalogue",
-    "Review the services your team offers and their fees."
-   ]
-  ]
- ],
- [
-  "Documents",
+    "Services",
+    [
+      [
+        "services",
+        "Applications",
+        "Check who owns each case and where it stands."
+      ],
+      [
+        "milestones",
+        "Case timeline",
+        "Trace the steps behind the latest status update."
+      ]
+    ]
+  ],
   [
-   [
-    "documents",
-    "Document vault",
-    "Check customer KYC records, verification status and expiry flags in one place."
-   ],
-   [
-    "milestones",
-    "Case attachments",
-    "See supporting documents alongside the application history."
-   ]
-  ]
- ],
- [
-  "Finance",
+    "Documents",
+    [
+      [
+        "documents",
+        "Document vault",
+        "Find client files and check their verification status."
+      ],
+      [
+        "milestones",
+        "Verified files",
+        "Check which supporting documents have cleared review."
+      ]
+    ]
+  ],
   [
-   [
-    "quotes",
-    "Quotations",
-    "Review proposed fees before billing a client."
-   ],
-   [
-    "invoices",
-    "Invoices",
-    "Check which invoices still have a balance due."
-   ],
-   [
-    "payments",
-    "Payment records",
-    "Match recorded payments with their invoices."
-   ],
-   [
-    "expenses",
-    "Expenses",
-    "Review spending by date and category."
-   ],
-   [
-    "profit",
-    "Profit and loss",
-    "Compare income and costs for the selected financial year."
-   ]
-  ]
- ],
- [
-  "Employees",
+    "Finance",
+    [
+      [
+        "quotes",
+        "Quotations",
+        "See which proposals are waiting for a decision."
+      ],
+      [
+        "invoices",
+        "Invoices",
+        "Identify unpaid balances before following up."
+      ],
+      [
+        "payments",
+        "Payments",
+        "Match recorded payments to the right invoices."
+      ]
+    ]
+  ],
   [
-   [
-    "employees",
-    "Team directory",
-    "Find colleagues and see how responsibilities are divided by role."
-   ],
-   [
-    "tasks",
-    "Assignments",
-    "Check how work is distributed across the team."
-   ]
-  ]
- ],
- [
-  "Analytics",
+    "Employees",
+    [
+      [
+        "employees",
+        "Employee directory",
+        "Find the right person by department and role."
+      ]
+    ]
+  ],
   [
-   [
-    "analysis",
-    "Operations report",
-    "Compare the sales funnel, overdue balances and team workload."
-   ],
-   [
-    "profit",
-    "Financial results",
-    "See how expenses affect the bottom line."
-   ]
-  ]
- ],
- [
-  "Client Portal",
+    "Analytics",
+    [
+      [
+        "analysis",
+        "Operations",
+        "Compare lead progress, service demand and team workload."
+      ],
+      [
+        "profit",
+        "Profit & loss",
+        "See how expenses affect earnings over the financial year."
+      ]
+    ]
+  ],
   [
-   [
-    "overview",
-    "Client overview",
-    "See current applications and billing from the customer’s perspective."
-   ],
-   [
-    "applications",
-    "My applications",
-    "Check which services are underway."
-   ],
-   [
-    "progress",
-    "Application progress",
-    "Follow the latest milestones without calling for an update."
-   ],
-   [
-    "vault",
-    "My documents",
-    "Check the status of submitted documents."
-   ],
-   [
-    "proposals",
-    "Proposals",
-    "Review the quoted cost of a service."
-   ],
-   [
-    "billing",
-    "Invoices and billing",
-    "See which invoices still need attention."
-   ],
-   [
-    "reference",
-    "Payment reference",
-    "See where clients submit a UTR for verification after paying separately."
-   ],
-   [
-    "receipts",
-    "Receipts",
-    "Look up receipts for recorded payments."
-   ],
-   [
-    "mobile",
-    "Mobile overview",
-    "Check the client dashboard on a phone."
-   ],
-   [
-    "mobilecases",
-    "Mobile applications",
-    "Follow service requests on a smaller screen."
-   ]
+    "Client Portal",
+    [
+      [
+        "overview",
+        "Client dashboard",
+        "Clients can check their cases and bills in one visit."
+      ],
+      [
+        "mobile",
+        "Mobile view",
+        "Clients can catch up on progress from their phone."
+      ]
+    ]
   ]
- ]
 ];
 const modules=[
  ['CRM','Customer relationships','Keep the next conversation in sight.','Move from inquiry to onboarding without losing the notes, follow-up dates or consultant behind each conversation.','Kanban and table views|Customer history|Follow-ups and ownership','Inquiry received|Call scheduled|Customer onboarded','Website inquiry|Ravi Das · Friday at 10:30|Customer profile created'],
  ['Service Management','Operations centre','Know where every case stands.','See the service category, assigned consultant and complete application history together. Find the milestone that needs attention.','Service categories|Consultant assignments|Six-stage tracking','New|Documents Pending|Under Review|Processing|Waiting for Approval|Completed','Registration · #308|ID requested|Consultant review|Filing prepared|Decision pending|Client updated'],
  ['Document Management','Digital document vault','Give every file a home.','Organize customer KYC files by application. Reviewers can verify a submission or explain why a replacement is needed.','Controlled access|Verification history|Submission status','Submitted|Replacement requested|Resubmitted|Verified','Identity proof|Expired sample|Updated copy received|Linked to case #308'],
- ['Finance','Financial command centre','Follow the money.','Turn quotations into GST invoices. Check the client’s UTR, record the payment and issue a receipt. Track expenses and outstanding balances across the April–March year.','GST calculations|UTR verification|Profit and loss','Quotation Q-52|Invoice BF-108|UTR reviewed|Payment recorded|Financial report','₹18,000 + 18% GST|₹21,240 outstanding|Reference matched|Receipt R-108 · ₹0 due|₹15,000 profit after ₹3,000 costs'],
+ ['Finance','Financial command centre','Follow the money.','Turn quotations into GST invoices. Check the client’s bank transfer reference, record the payment and issue a receipt. Track expenses and outstanding balances across the April–March year.','GST calculations|UTR verification|Profit and loss','Quotation Q-52|Invoice BF-108|UTR reviewed|Payment recorded|Financial report','₹18,000 + 18% GST|₹21,240 outstanding|Reference matched|Receipt R-108 · ₹0 due|₹15,000 profit after ₹3,000 costs'],
  ['Reports & Analytics','Business intelligence','See what changed.','Follow revenue, expenses and profit alongside outstanding payments and application statistics. Compare periods to spot where work or collections slow down.','Revenue trends|Expense analysis|Application statistics','Revenue|Expenses|Profit|Outstanding','₹18,000|₹3,000|₹15,000|₹0'],
  ['Client Portal','Customer experience','Keep clients in the loop.','Clients see milestones, their consultant and the next document request. They can review proposals, submit payment references and return for receipts.','Document submission|Quotes and invoices|Notifications','Application received|Document requested|Proposal ready|Under review|Invoice received|UTR submitted|Payment confirmed','Consultant · Ravi Das|Submit identity proof|Quote Q-52 · ₹21,240|ID verified · Milestone 3 of 6|Invoice BF-108|Awaiting verification|Receipt R-108 available'],
  ['Employee Management','Workforce centre','See who owns the work.','Use the employee directory to match applications with consultants. Compare open workloads and coordinate responsibilities between departments.','Staff profiles|Role permissions|Workload visibility','Operations|Consultancy|Finance','Neha Rao · Manager|Ravi Das · Consultant|Mira Paul · Accountant'],
@@ -232,13 +142,63 @@ const tourSteps=[
  ['Client experience','An answer without a call.','The client checks progress on desktop and finds the payment confirmation on mobile.','Receipt R-108 · ₹0 outstanding'],
  ['Business intelligence','The whole case comes into focus.','With GST excluded, ₹18,000 in revenue less ₹3,000 in costs leaves ₹15,000 in profit.','1 completed case · ₹15,000 profit']]
 const industries=[
- ['Corporate service providers',7,'Coordinate recurring work','Keep client records, filing history and receivables in view across the team.'],
- ['Business setup consultancies',0,'Follow up on every inquiry','Assign the consultation, record the next call and turn an accepted proposal into a service case.'],
- ['Company formation agencies',1,'Track registration milestones','See which registrations need documents and which are waiting for approval.'],
- ['Document clearing centres',2,'Reduce repeat submissions','Keep files with the right customer and explain exactly which document needs replacement.'],
- ['Regulatory compliance providers',4,'See pending filings','Review application status and assign outstanding work to the right consultant.'],
- ['Professional consultancy firms',3,'Connect work with billing','Quote for an engagement, issue an invoice and reconcile the payment reference.'],
- ['Typing and business service centres',5,'Handle walk-in requests','Record each application once and give customers a place to check progress and collect receipts.']]
+  [
+    "Corporate Services",
+    0,
+    "Client records · Billing",
+    "Who can answer a client’s question when their consultant is away?",
+    "Use the client record to find the assigned consultant, check filing documents and explain an outstanding invoice."
+  ],
+  [
+    "Business Setup",
+    1,
+    "Onboarding · Applications",
+    "A registration can stall over one missing file.",
+    "Follow each company from onboarding through registration. Check documents and see which step needs attention."
+  ],
+  [
+    "Document Clearing",
+    3,
+    "Collection · Verification",
+    "Which files still need a check?",
+    "Keep submissions with the right client, review verification status and let clients follow progress in the portal."
+  ],
+  [
+    "Typing & E-Service Centres",
+    6,
+    "Applications · Billing",
+    "A returning customer needs a copy of last month’s paperwork.",
+    "Find their previous service requests, supporting files and invoices without starting a fresh record."
+  ],
+  [
+    "Visa & Immigration",
+    7,
+    "Case tracking · Assignments",
+    "Clients want a progress update between appointments.",
+    "Assign a consultant, organize supporting documents and share the latest case status through the client portal."
+  ],
+  [
+    "Compliance Services",
+    4,
+    "Review · Case history",
+    "A new consultant picks up a filing mid-review.",
+    "Keep the supporting records and application history together so the next reviewer can pick up where work stopped."
+  ],
+  [
+    "Tax & Registration Services",
+    5,
+    "GST invoices · Payments",
+    "The registration is complete. Has the client paid?",
+    "Check the client’s service record, issue a GST invoice and match a recorded payment to the balance."
+  ],
+  [
+    "Attestation & Documentation",
+    2,
+    "Verification · Completion",
+    "Several documents arrive for the same client.",
+    "Group files by client, review verification status and track each service request through completion."
+  ]
+]
 const rs=v=>'₹'+Math.round(v).toLocaleString('en-IN')
 let still=matchMedia('(prefers-reduced-motion:reduce)').matches
 

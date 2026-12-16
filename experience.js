@@ -405,10 +405,17 @@ function initGallery(){
    const local=key===id&&typeof rect==='number'
    const el=btn(layer,label,()=>{
     if(local){spots[rect][0].click();spots[rect][0].focus({preventScroll:true})}
+    else if(target<0)el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true')
     else if(target!==index)show(target,true)
     else expand.click()
    })
    el.className='pxCut'
+   if(target<0){
+    const reset=()=>el.setAttribute('aria-pressed','false')
+    reset()
+    el.onblur=reset
+    el.onkeydown=e=>{if(e.key==='Escape')reset()}
+   }
    el.style.cssText='left:'+x+'%;top:'+y+'%;width:'+width+'%;--turn:'+turn+'deg;--tilt:'+tilt+'deg;--yaw:'+yaw+'deg'
    el.innerHTML='<span>'+label+'</span><i></i>'
    crop(el.lastChild,key,region)
@@ -480,7 +487,7 @@ function initGallery(){
   const [id,name,desc]=list()[j],phone=id.startsWith('mobile')
   const order=list().map((_,k)=>k).filter(k=>k!==j)
   if(group===7){
-   const partner=phone?(j===9?1:0):([1,2].includes(j)?9:8)
+   const partner=list().findIndex(([key])=>key.startsWith('mobile')!==phone)
    order.splice(order.indexOf(partner),1);order.unshift(partner)
   }
   root.classList.toggle('phoneFront',phone)
@@ -591,21 +598,19 @@ initGallery()
 function modal(h){toggleMenu(false);box.innerHTML=button('Close ×','box.close()','close')+h;if(!box.open)box.showModal()}
 function legal(){modal('<h2>Privacy & terms</h2><p>Full policies are pending. The estimate and request draft run locally. The external ERP opens separately.</p>')}
 function contact(general=false){
- modal('<small>BizFlow   /   '+(general?'Contact':'Personalized demo')+'</small><h2>What would you like to see?</h2><p>Draft only. Contact delivery is pending. Nothing will be sent or scheduled.</p><form onsubmit="draft(event)"><label>Business name<input name=company required maxlength=80 pattern=".*\\S.*"></label><label>Work email<input name=email type=email required></label><label>Area of interest<select name=area>'+names.map(n=>'<option>'+n+'</option>').join('')+'</select></label><button class=blue>Preview request</button></form>')
+ modal('<small>BizFlow   /   '+(general?'Contact':'Personalized demo')+'</small><h2>What would you like to see?</h2><p>Preview your request here. Nothing is sent or booked.</p><form onsubmit="draft(event)"><label>Business name<input name=company required maxlength=80 pattern=".*\\S.*"></label><label>Work email<input name=email type=email required></label><label>Area of interest<select name=area>'+names.map(n=>'<option>'+n+'</option>').join('')+'</select></label><button class=blue>Preview request</button></form>')
 }
 function draft(e){e.preventDefault();let f=new FormData(e.target);modal('<small>Unsent request</small><h2>Request preview</h2><p id=note></p>'+demoLink);$('#note').textContent=f.get('company')+' would like a BizFlow walkthrough focused on '+f.get('area')+'. Reply to '+f.get('email')+'.'}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)})
 
 
-const challenges=['Client details are scattered across teams.','Early inquiries slip away between meetings.','Registrations stall when nobody owns the next step.','Clients keep sending the same files.','A missing record holds up a filing.','Completed work gets separated from billing.','Walk-in customers return just to check status.']
-const industryTags=['Client records · Receivables','CRM · Proposals','Applications · Assignments','KYC · Verification','Reports · Workloads','GST invoices · Payments','Client portal · Receipts']
 const sprite=k=>'background-position:'+k%3*50+'% '+Math.floor(k/3)*50+'%'
 let active=0
-sectors.innerHTML=industries.map(([title],k)=>'<button aria-label="'+title+'" onclick="sectorAt('+k+')"><i style="'+sprite(k)+'"></i></button>').join('')
+sectors.innerHTML=industries.map(([title,tile],k)=>'<button aria-label="'+title+'" onclick="sectorAt('+k+')"><i style="'+sprite(tile)+'"></i></button>').join('')
 function sectorAt(k){
- active=(k+7)%7
- const [name,,headline,description]=industries[active]
- editorial.innerHTML='<div class=spread><div class=field style="'+sprite(active)+'"></div><div class=storyline><small>0'+(active+1)+' / 07   ·   '+industryTags[active]+'</small><h3>'+name+'</h3><b>'+challenges[active]+'</b><p>'+description+'</p>'+demoLink+'</div></div>'
+ active=(k+industries.length)%industries.length
+ const [name,tile,tag,challenge,description]=industries[active]
+ editorial.innerHTML='<div class=spread><div class=field style="'+sprite(tile)+'"></div><div class=storyline><small>0'+(active+1)+' / 0'+industries.length+'   ·   '+tag+'</small><h3>'+name+'</h3><b>'+challenge+'</b><p>'+description+'</p>'+demoLink+'<button class=personalDemo onclick="contact()">Request a Personalized Demo</button></div></div>'
  Array.from(sectors.children).forEach((el,j)=>el.setAttribute('aria-pressed',active===j))
 }
 sectorAt(0)
@@ -630,7 +635,7 @@ function seek(k,run=playing){
  const [name,h,p,note]=tourSteps[chapter]
  let art=['isle','f1','f2','paperwork','f3','commute','metrics'][chapter]
  stage.className='shot'+chapter
- stage.innerHTML='<div class="still '+art+'">'+(chapter===6?'<div class=summary><small>Illustrative case · INR</small><h2>₹15,000</h2>Profit <hr>Revenue   ₹18,000<hr>Costs   ₹3,000<hr>Outstanding   ₹0</div>':chapter===5?'<div class=slip>Payment confirmed<br>Receipt R-108</div>':'')+'</div><div class=script><small>0'+(chapter+1)+' / 07   ·   '+name+'</small><h2>'+h+'</h2><p>'+p+'</p><div class=cue>'+note+'</div>'+(chapter===6?demoLink:'')+'</div>'
+ stage.innerHTML='<div class="still '+art+'">'+(chapter===6?'<div class=summary><small>Illustrative case · INR</small><h2>₹15,000</h2>Profit <hr>Revenue   ₹18,000<hr>Costs   ₹3,000<hr>Outstanding   ₹0</div>':chapter===5?'<div class=slip>Payment confirmed<br>Receipt R-108</div>':'')+'</div><div class=script><small>0'+(chapter+1)+' / 0'+industries.length+'   ·   '+name+'</small><h2>'+h+'</h2><p>'+p+'</p><div class=cue>'+note+'</div>'+(chapter===6?demoLink:'')+'</div>'
  Array.from(chapters.children).forEach((x,j)=>x.classList.toggle('current',j<=chapter))
  prevTime=performance.now();runClock()
 }
