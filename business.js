@@ -1,14 +1,227 @@
 // Marketing content and external destinations. No ERP session or customer data.
 const config={login:'https://bizflowerp.vercel.app/',demo:'https://bizflowerp.vercel.app/',contactEmail:''}
 const galleryItems=[
- ['Portal access','portal.webp','Actual ERP capture · Choose a demo role under “Explore Demo Environment” or sign in with your account.'],
- ['Administrator dashboard','','See revenue, open cases and workload in the executive overview.'],
- ['CRM','','Follow inquiries through the lead pipeline and customer history.'],
- ['Service management','','Inspect the consultant and six application milestones.'],
- ['Documents','','Check KYC submissions, verification and rejection reasons.'],
- ['Finance','','Review quotes, GST invoices, payment references and receipts.'],
- ['Reports & analytics','','Compare income and expenses across the Indian financial year.'],
- ['Client portal','','Check service progress and billing from the customer’s side.']]
+ [
+  "Dashboard",
+  [
+   [
+    "dashboard",
+    "Business overview",
+    "Compare revenue with expenses and see where applications stand."
+   ],
+   [
+    "activity",
+    "Recent activity",
+    "Review milestones, pending work and recent payments together."
+   ],
+   [
+    "search",
+    "Global search",
+    "Find a customer by name without leaving your current page."
+   ],
+   [
+    "notifications",
+    "Notifications",
+    "Catch new assignments and payment references awaiting attention."
+   ]
+  ]
+ ],
+ [
+  "CRM",
+  [
+   [
+    "kanban",
+    "Lead pipeline",
+    "Follow an inquiry across the stages of the sales pipeline."
+   ],
+   [
+    "leads",
+    "Lead list",
+    "Scan the table to compare open opportunities and their owners."
+   ],
+   [
+    "customers",
+    "Customer records",
+    "Find the customer behind a service request."
+   ],
+   [
+    "follow",
+    "Follow-ups",
+    "Check which conversations need a response."
+   ],
+   [
+    "portalcontrol",
+    "Portal access control",
+    "Review a customer’s portal access and where an administrator can revoke it."
+   ]
+  ]
+ ],
+ [
+  "Services",
+  [
+   [
+    "services",
+    "Applications",
+    "Compare priorities and see who is handling each application."
+   ],
+   [
+    "milestones",
+    "Case history",
+    "Trace status changes and check the files attached to a case."
+   ],
+   [
+    "details",
+    "Assignment details",
+    "See how the case manager, target date and fees are recorded."
+   ],
+   [
+    "categories",
+    "Service catalogue",
+    "Review the services your team offers and their fees."
+   ]
+  ]
+ ],
+ [
+  "Documents",
+  [
+   [
+    "documents",
+    "Document vault",
+    "Check customer KYC records, verification status and expiry flags in one place."
+   ],
+   [
+    "milestones",
+    "Case attachments",
+    "See supporting documents alongside the application history."
+   ]
+  ]
+ ],
+ [
+  "Finance",
+  [
+   [
+    "quotes",
+    "Quotations",
+    "Review proposed fees before billing a client."
+   ],
+   [
+    "invoices",
+    "Invoices",
+    "Check which invoices still have a balance due."
+   ],
+   [
+    "payments",
+    "Payment records",
+    "Match recorded payments with their invoices."
+   ],
+   [
+    "expenses",
+    "Expenses",
+    "Review spending by date and category."
+   ],
+   [
+    "profit",
+    "Profit and loss",
+    "Compare income and costs for the selected financial year."
+   ]
+  ]
+ ],
+ [
+  "Employees",
+  [
+   [
+    "employees",
+    "Team directory",
+    "Find colleagues and see how responsibilities are divided by role."
+   ],
+   [
+    "tasks",
+    "Assignments",
+    "Check how work is distributed across the team."
+   ]
+  ]
+ ],
+ [
+  "Analytics",
+  [
+   [
+    "analysis",
+    "Operations report",
+    "Compare the sales funnel, overdue balances and team workload."
+   ],
+   [
+    "profit",
+    "Financial results",
+    "See how expenses affect the bottom line."
+   ]
+  ]
+ ],
+ [
+  "Client Portal",
+  [
+   [
+    "overview",
+    "Client overview",
+    "See current applications and billing from the customer’s perspective."
+   ],
+   [
+    "applications",
+    "My applications",
+    "Check which services are underway."
+   ],
+   [
+    "progress",
+    "Application progress",
+    "Follow the latest milestones without calling for an update."
+   ],
+   [
+    "vault",
+    "My documents",
+    "Check the status of submitted documents."
+   ],
+   [
+    "proposals",
+    "Proposals",
+    "Review the quoted cost of a service."
+   ],
+   [
+    "billing",
+    "Invoices and billing",
+    "See which invoices still need attention."
+   ],
+   [
+    "reference",
+    "Payment reference",
+    "See where clients submit a UTR for verification after paying separately."
+   ],
+   [
+    "receipts",
+    "Receipts",
+    "Look up receipts for recorded payments."
+   ],
+   [
+    "mobile",
+    "Mobile overview",
+    "Check the client dashboard on a phone."
+   ],
+   [
+    "mobilecases",
+    "Mobile applications",
+    "Follow service requests on a smaller screen."
+   ]
+  ]
+ ],
+ [
+  "Portal Access",
+  [
+   [
+    "access",
+    "Choose a demo role",
+    "Explore the live ERP as an administrator or see what a client sees."
+   ]
+  ]
+ ]
+];
 const modules=[
  ['CRM','Customer relationships','Keep the next conversation in sight.','Move from inquiry to onboarding without losing the notes, follow-up dates or consultant behind each conversation.','Kanban and table views|Customer history|Follow-ups and ownership','Inquiry received|Call scheduled|Customer onboarded','Website inquiry|Ravi Das · Friday at 10:30|Customer profile created'],
  ['Service Management','Operations centre','Know where every case stands.','See the service category, assigned consultant and complete application history together. Find the milestone that needs attention.','Service categories|Consultant assignments|Six-stage tracking','New|Documents Pending|Under Review|Processing|Waiting for Approval|Completed','Registration · #308|ID requested|Consultant review|Filing prepared|Decision pending|Client updated'],

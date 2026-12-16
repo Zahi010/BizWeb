@@ -293,16 +293,77 @@ Array.from(rail.children).forEach((btn,i)=>{
   showWork(n-1)
  }
 })
-function galleryView(k){
- let [title,path,info]=galleryItems[k]
- if(!picker.children.length)picker.innerHTML=galleryItems.map((a,j)=>button(a[0],'galleryView('+j+')')).join('')
- Array.from(picker.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===k))
- caption.textContent=path?"Actual ERP capture":"Capture pending";subject.textContent=title;galleryText.textContent=info
- $('#screen').innerHTML=path?'<button aria-label="Enlarge ERP capture" onclick="enlarge('+k+')"><img loading=lazy src="'+path+'" alt="'+title+'">Expand capture →</button>':'<div class=missing><small>Product capture pending</small><h3>'+title+'</h3>Open the live demo to see the interface.</div>'
+function initGallery(){
+ const nav=$('#picker'),panel=$('#screen'),pages=document.createElement('div'),light=document.createElement('dialog')
+ pages.className='capturePages'
+ $('#gallery aside a').before(pages)
+ $('#subject').setAttribute('aria-live','polite')
+ panel.innerHTML='<button id="expandERP"><img loading="lazy">Expand screenshot ↗︎</button>'
+ light.id='galleryLight'
+ light.setAttribute('aria-label','ERP screenshot viewer')
+ light.innerHTML='<div tabindex="0"><img></div><footer><span aria-live="polite"></span><button aria-label="Previous screenshot">←</button><button aria-label="Next screenshot">→</button><button>Zoom in</button><button>Close ×</button></footer>'
+ document.body.append(light)
+ const [prev,next,zoom,close]=light.querySelectorAll('button')
+ let group=0,pos=0
+ function reset(){
+  light.classList.remove('large')
+  light.firstChild.scrollTo(0,0)
+  zoom.textContent='Zoom in'
+ }
+ function render(){
+  const [name,list]=galleryItems[group], [id,title,copy]=list[pos]
+  const count=(pos+1)+' / '+list.length
+  $('#caption').textContent=name+' · '+count
+  $('#subject').textContent=title
+  $('#galleryText').textContent=copy
+  for(const img of [panel.querySelector('img'),light.querySelector('img')]){
+   if(img.parentElement===light.firstChild&&!light.open)continue
+   img.alt=name+' — '+title+' (BizFlow demo)'
+   img.src='gallery/'+id+'.webp'
+  }
+  light.querySelector('span').textContent=title+' · '+count
+  prev.hidden=next.hidden=list.length===1
+  Array.from(pages.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===pos))
+  reset()
+ }
+ function select(i){
+  group=i;pos=0
+  Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+  pages.replaceChildren()
+  const list=galleryItems[i][1]
+  if(list.length>1)list.forEach(([,label],j)=>{
+   const b=document.createElement('button')
+   b.textContent=j+1;b.title=label;b.setAttribute('aria-label',label)
+   b.onclick=()=>{pos=j;render()}
+   pages.append(b)
+  })
+  render()
+ }
+ function step(d){
+  const n=galleryItems[group][1].length
+  pos=(pos+d+n)%n;render()
+ }
+ galleryItems.forEach(([label],j)=>{
+  const b=document.createElement('button')
+  b.textContent=label;b.onclick=()=>select(j);nav.append(b)
+ })
+ for(const target of [nav,pages,light,panel])target.onkeydown=e=>{
+  if(light.classList.contains('large')&&light.open)return
+  const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0
+  if(!d)return
+  e.preventDefault()
+  if(target===nav){select((group+d+galleryItems.length)%galleryItems.length);nav.children[group].focus()}
+  else{step(d);if(target===pages)pages.children[pos].focus()}
+ }
+ $('#expandERP').onclick=()=>{light.showModal();render()}
+ prev.onclick=()=>step(-1);next.onclick=()=>step(1)
+ close.onclick=()=>light.close()
+ zoom.onclick=()=>{zoom.textContent=light.classList.toggle('large')?'Fit':'Zoom in'}
+ light.onclose=reset
+ select(0)
 }
-galleryView(0)
+initGallery()
 function modal(h){toggleMenu(false);box.innerHTML=button('Close ×','box.close()','close')+h;if(!box.open)box.showModal()}
-function enlarge(k){modal('<img style="width:100%" src="'+galleryItems[k][1]+'" alt="ERP capture">')}
 function legal(){modal('<h2>Privacy & terms</h2><p>Full policies are pending. The estimate and request draft run locally. The external ERP opens separately.</p>')}
 function contact(general=false){
  modal('<small>BizFlow   /   '+(general?'Contact':'Personalized demo')+'</small><h2>What would you like to see?</h2><p>Draft only. Contact delivery is pending. Nothing will be sent or scheduled.</p><form onsubmit="draft(event)"><label>Business name<input name=company required maxlength=80 pattern=".*\\S.*"></label><label>Work email<input name=email type=email required></label><label>Area of interest<select name=area>'+names.map(n=>'<option>'+n+'</option>').join('')+'</select></label><button class=blue>Preview request</button></form>')
